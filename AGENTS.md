@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Store ordered story pages/chapters as validated JSON on each story; atomic saves keep ordering and publication consistent.
+- Route public reads through anonymous RLS-scoped server functions and administrator reads/writes through authenticated role checks; never use privileged clients for ordinary content access.
+- Keep all media in a private bucket; visitor access requires a published story reference, and signed display URLs expire after 60 seconds.
+- Persist guest reading positions locally per story using unit IDs and paragraph-relative anchors; character-weighted chapter progress remains meaningful across layout changes.
+- Use one reusable reader for public reading and protected previews; drafts never enter public loaders.

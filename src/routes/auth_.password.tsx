@@ -1,0 +1,98 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { metadata } from "@/lib/library";
+import { Header, Footer } from "@/components/library/shell";
+export const Route = createFileRoute("/auth_/password")({
+  head: () =>
+    metadata("تعيين كلمة المرور", "تعيين كلمة مرور حساب الإدارة بعد الدعوة أو الاستعادة."),
+  component: Password,
+});
+function Password() {
+  const [valid, setValid] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [message, setMessage] = useState("");
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setValid(Boolean(data.session));
+      setChecked(true);
+    });
+  }, []);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (password !== confirm) {
+      setMessage("كلمتا المرور غير متطابقتين.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setMessage(
+      error ? "تعذّر تغيير كلمة المرور. افتح رابطًا جديدًا وحاول مرة أخرى." : "تم حفظ كلمة المرور.",
+    );
+    setDone(!error);
+    setBusy(false);
+  }
+  return (
+    <>
+      <Header />
+      <main className="auth-panel">
+        <h1>تعيين كلمة المرور</h1>
+        {!checked ? (
+          <p>جارٍ التحقق من الرابط…</p>
+        ) : !valid ? (
+          <p className="notice">
+            الرابط غير صالح أو انتهت صلاحيته. اطلب رابط استعادة جديدًا من صفحة الدخول.
+          </p>
+        ) : done ? (
+          <p className="notice">تم حفظ كلمة المرور.</p>
+        ) : (
+          <form onSubmit={submit} className="space-y-5">
+            <label className="form-field">
+              كلمة المرور الجديدة
+              <input
+                type="password"
+                dir="ltr"
+                required
+                minLength={10}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            <label className="form-field">
+              تأكيد كلمة المرور
+              <input
+                type="password"
+                dir="ltr"
+                required
+                minLength={10}
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+              />
+            </label>
+            {message && (
+              <p role="alert" className="error-message">
+                {message}
+              </p>
+            )}
+            <Button type="submit" disabled={busy}>
+              {busy ? "جارٍ الحفظ…" : "حفظ كلمة المرور"}
+            </Button>
+          </form>
+        )}
+        <Button asChild variant="link" className="mt-5">
+          <Link to={done ? "/admin" : "/auth"}>
+            {done ? "الذهاب إلى الإدارة" : "العودة إلى الدخول"}
+          </Link>
+        </Button>
+      </main>
+      <Footer />
+    </>
+  );
+}
