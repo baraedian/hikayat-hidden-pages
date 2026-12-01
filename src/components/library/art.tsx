@@ -42,11 +42,11 @@ export function LibraryArt() {
         />
       </g>
       <g transform="translate(285 98) rotate(11 75 115)">
-        <rect width="153" height="240" rx="4" fill="var(--terracotta)" />
+        <rect width="153" height="240" rx="4" fill="var(--ochre)" />
         <path d="M9 0v240" stroke="var(--primary-foreground)" opacity=".2" />
         <rect x="21" y="19" width="114" height="202" stroke="var(--paper)" opacity=".7" />
         <path d="M41 148V98a36 36 0 0 1 72 0v50Z" fill="var(--paper)" opacity=".8" />
-        <path d="M50 148V102a27 27 0 0 1 54 0v46M77 78v70M50 121h54" stroke="var(--terracotta)" />
+        <path d="M50 148V102a27 27 0 0 1 54 0v46M77 78v70M50 121h54" stroke="var(--ochre)" />
         <path d="M44 178h65M55 190h44" stroke="var(--paper)" strokeWidth="2" opacity=".8" />
       </g>
       <g transform="translate(164 268) rotate(3)">
@@ -69,7 +69,7 @@ export function LibraryArt() {
         d="m450 41 4 13 13 4-13 4-4 13-4-13-13-4 13-4ZM63 169l3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"
         fill="var(--gold)"
       />
-      <circle cx="400" cy="43" r="3" fill="var(--terracotta)" />
+      <circle cx="400" cy="43" r="3" fill="var(--ochre)" />
       <path d="M62 56h25M75 44v25" stroke="var(--primary)" opacity=".35" />
       <path d="m471 228 12 12-12 12-12-12Z" stroke="var(--primary)" opacity=".25" />
     </svg>

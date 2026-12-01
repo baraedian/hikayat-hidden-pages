@@ -3,12 +3,6 @@ import { BRAND_LOGO_ALT } from "@/lib/library";
 
 export function BrandLogo({ className = "" }: { className?: string }) {
   return (
-    <img
-      className={className}
-      src={logo.url}
-      alt={BRAND_LOGO_ALT}
-      width={1536}
-      height={1024}
-    />
+    <img className={className} src={logo.url} alt={BRAND_LOGO_ALT} width={1536} height={1024} />
   );
 }

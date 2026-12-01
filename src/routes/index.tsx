@@ -56,13 +56,11 @@ function Library() {
               variant="default"
               className="mt-6"
               onClick={() =>
-                document
-                  .getElementById("library")
-                  ?.scrollIntoView({
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                      ? "instant"
-                      : "smooth",
-                  })
+                document.getElementById("library")?.scrollIntoView({
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "instant"
+                    : "smooth",
+                })
               }
             >
               <BookOpen />

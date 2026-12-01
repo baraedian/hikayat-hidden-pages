@@ -1,5 +1,15 @@
 # First-version validation
 
+## Final-brand update
+
+- Replaced the temporary name with **مغامرات إيدير** in visible copy, page titles, metadata, and documentation.
+- Used the exact owner-supplied trio artwork from a CDN asset; its genuine transparency was preserved with no background removal, redraw, cropping, or lettering changes. Header and homepage images retain the 1536 × 1024 ratio and requested alternative text.
+- Added a separate 64 × 64 favicon cropped from Idir's face and red fez; removed the old favicon.
+- Applied the requested red/forest-green light palette and dark palette through shared tokens, including green reading progress, red primary actions, visible focus, and a saved site-wide theme preference.
+- All 13 existing automated tests passed. Measured text/button contrast ratios range from 5.15:1 to 17.07:1 for the specified combinations.
+- Desktop and 390 × 844 phone checks confirmed the homepage and sign-in page in both themes, persistent theme choice, loaded favicon, undistorted artwork, no horizontal overflow, and no browser runtime errors.
+- A temporary administrator verified four original private drafts, created/edited/saved/reloaded a temporary draft, opened its private reader, saved and restored 100% completion, and deleted the temporary draft. The four original samples remain private.
+
 ## Implemented and tested
 
 - 13 automated tests passed: root route, Arabic title search, ages 9–11, mode filtering, sample/empty-text publication restrictions, image alternative text, completed-page progress, weighted chapter position, paragraph anchors, independent browser storage, and malformed-data handling.
