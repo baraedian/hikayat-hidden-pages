@@ -44,3 +44,6 @@ use the editor.
 - Keep translations in linked RLS-protected edition rows; public projection functions filter publication before composing shared page order and artwork, preventing draft-text leakage.
 - Save shared story data and all editions through one authenticated security-invoker transaction; validate every published edition against stable shared page IDs.
 - Centralize interface language in the URL-backed language context; keep administrator interface preference independent from editor and preview content language.
+- Public site layout is physically identical in every language: structural wrappers (header, hero, library toolbar) use dir="ltr" and only text containers take the locale's dir; the reader keeps its own direction. Why: the owner wants header and hero positions not to swap between languages.
+- Header logos render as a stack of all locale logos with only the active one visible; keeps switching flash-free and preloads alternates.
+- Theme is applied by an inline head script before render and stored separately from language.

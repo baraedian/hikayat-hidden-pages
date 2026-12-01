@@ -14,7 +14,7 @@ import { StoryCard } from "./story-card";
 import { GeometricMark } from "./art";
 import { BrandLogo } from "./brand-logo";
 export function LibraryPage() {
-  const { locale, t } = useLanguage();
+  const { locale, t, dir } = useLanguage();
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const [category, setCategory] = useState("");
   const { data: stories } = useSuspenseQuery(localizedLibraryQuery(locale));
@@ -36,8 +36,9 @@ export function LibraryPage() {
     <>
       <Header />
       <section className="library-intro">
-        <div className="site-width intro-inner">
-          <div className="intro-copy">
+        <div className="site-width intro-inner" dir="ltr">
+          <BrandLogo className="intro-logo" />
+          <div className="intro-copy locale-fade" dir={dir} key={locale}>
             <span className="intro-eyebrow">
               <Sparkles className="size-4" />
               {t("من المغرب، إلى خيال صغير")}
@@ -68,7 +69,6 @@ export function LibraryPage() {
               <ArrowLeft />
             </Button>
           </div>
-          <BrandLogo className="intro-logo" />
         </div>
       </section>
       <main className="site-width" id="library">
@@ -89,14 +89,8 @@ export function LibraryPage() {
             </div>
           </section>
         )}
-        <div className="library-toolbar">
-          <div>
-            <h2 className="section-label">{t("مكتبة الحكايات")}</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t("عوالم قريبة من القلب، تنتظر أن تُكتشف")}
-            </p>
-          </div>
-          <label className="search-field">
+        <div className="library-toolbar" dir="ltr">
+          <label className="search-field" dir={dir}>
             <span className="sr-only">{t("ابحث عن حكاية")}</span>
             <Search />
             <input
@@ -106,6 +100,12 @@ export function LibraryPage() {
               type="search"
             />
           </label>
+          <div className="library-heading locale-fade" dir={dir} key={locale}>
+            <h2 className="section-label">{t("مكتبة الحكايات")}</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              {t("عوالم قريبة من القلب، تنتظر أن تُكتشف")}
+            </p>
+          </div>
         </div>
         <div className="flex items-center justify-between flex-wrap gap-4 pt-6">
           <div className="flex gap-2 flex-wrap">

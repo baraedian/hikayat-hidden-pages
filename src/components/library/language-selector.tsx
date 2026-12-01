@@ -7,10 +7,10 @@ export function LanguageSelector({ unit, admin = false }: { unit?: string; admin
   const parts = pathname.split("/");
   const read = parts.includes("read");
   const id = (read ? parts[parts.indexOf("read") + 1] : parts[parts.indexOf("stories") + 1]) ?? "";
-  return (
-    <div className="language-selector" role="group" aria-label={t(admin ? "لغة الإدارة" : "اللغة")}>
-      {languages.map((l) =>
-        admin ? (
+  if (admin)
+    return (
+      <div className="language-selector" role="group" aria-label={t("لغة الإدارة")}>
+        {languages.map((l) => (
           <Button
             key={l}
             variant={l === locale ? "secondary" : "ghost"}
@@ -20,27 +20,35 @@ export function LanguageSelector({ unit, admin = false }: { unit?: string; admin
           >
             {languageNames[l]}
           </Button>
-        ) : (
-          <Button key={l} asChild variant={l === locale ? "secondary" : "ghost"} size="sm">
-            <Link
-              to={
-                read
-                  ? "/$lang/read/$id"
-                  : parts.includes("stories")
-                    ? "/$lang/stories/$id"
-                    : "/$lang"
-              }
-              params={{ lang: l, id }}
-              search={read ? { ...(unit ? { unit } : {}), switched: true } : {}}
-              onClick={() => rememberLanguage(l)}
-              lang={l}
-              aria-current={locale === l ? "true" : undefined}
-            >
-              {languageNames[l]}
-            </Link>
-          </Button>
-        ),
-      )}
-    </div>
+        ))}
+      </div>
+    );
+  return (
+    <nav
+      className="language-selector lang-segment"
+      dir="ltr"
+      aria-label={t("اللغة")}
+      style={{ ["--lang-index" as string]: languages.indexOf(locale) }}
+    >
+      <span className="lang-pill" aria-hidden="true" />
+      {languages.map((l) => (
+        <Link
+          key={l}
+          className="lang-option"
+          to={read ? "/$lang/read/$id" : parts.includes("stories") ? "/$lang/stories/$id" : "/$lang"}
+          params={{ lang: l, id }}
+          search={read ? { ...(unit ? { unit } : {}), switched: true } : {}}
+          resetScroll={false}
+          onClick={() => rememberLanguage(l)}
+          lang={l}
+          dir={l === "ar" ? "rtl" : "ltr"}
+          data-selected={locale === l}
+          aria-current={locale === l ? "true" : undefined}
+          activeProps={{}}
+        >
+          {languageNames[l]}
+        </Link>
+      ))}
+    </nav>
   );
 }

@@ -119,8 +119,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const part = useLocation().pathname.split("/")[1] ?? "";
   return (
-    <html lang={isLocale(part) ? part : "ar"} dir={part === "fr" || part === "en" ? "ltr" : "rtl"}>
+    <html
+      lang={isLocale(part) ? part : "ar"}
+      dir={part === "fr" || part === "en" ? "ltr" : "rtl"}
+      suppressHydrationWarning
+    >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("idir:theme:v1");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.style.colorScheme=t}catch(e){}`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>

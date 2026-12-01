@@ -1,30 +1,49 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { brands, languageNames, useLanguage, type Locale } from "@/lib/i18n";
 import { BrandLogo } from "./brand-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSelector } from "./language-selector";
 export function Header() {
-  const { locale, t } = useLanguage();
+  const { locale, t, dir } = useLanguage();
+  const links = (
+    <>
+      <Link to="/$lang" params={{ lang: locale }} className="nav-link active" dir={dir}>
+        {t("المكتبة")}
+      </Link>
+      <a href="https://shop.idir.world" className="nav-link" dir={dir}>
+        {t("المتجر")}
+      </a>
+    </>
+  );
   return (
-    <header className="site-width site-header">
+    <header className="site-width site-header" dir="ltr">
+      <nav className="header-side header-start" aria-label={t("التنقل الرئيسي")}>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="menu-button" aria-label={t("فتح القائمة")}>
+              <Menu />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" dir="ltr">
+            <SheetTitle dir={dir}>{t("القائمة")}</SheetTitle>
+            <div className="mobile-menu-nav">
+              {links}
+              <LanguageSelector />
+            </div>
+          </SheetContent>
+        </Sheet>
+        {links}
+      </nav>
       <Link to="/$lang" params={{ lang: locale }} className="brand" aria-label={brands[locale]}>
         <BrandLogo className="brand-logo" />
       </Link>
-      <nav
-        className="header-nav flex items-center gap-4 flex-wrap"
-        aria-label={t("التنقل الرئيسي")}
-      >
-        <Link to="/$lang" params={{ lang: locale }} className="nav-link active">
-          {t("المكتبة")}
-        </Link>
-        <a href="https://shop.idir.world" className="nav-link">
-          {t("المتجر")}
-        </a>
+      <div className="header-side header-end">
         <LanguageSelector />
         <ThemeToggle />
-      </nav>
+      </div>
     </header>
   );
 }
