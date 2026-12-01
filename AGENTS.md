@@ -38,3 +38,5 @@ use the editor.
 - Keep all media in a private bucket; visitor access requires a published story reference, and signed display URLs expire after 60 seconds.
 - Persist guest reading positions locally per story using unit IDs and paragraph-relative anchors; character-weighted chapter progress remains meaningful across layout changes.
 - Use one reusable reader for public reading and protected previews; drafts never enter public loaders.
+- Keep toolbar progress derived from the displayed unit index, separate from persisted reading history, so backward navigation remains accurate.
+- Render illustrated units through one keyed spread; sample bottom-edge colors in the browser with theme fallbacks so image, text, and background stay synchronized without server image processing.

@@ -21,15 +21,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { BRAND, paragraphs, type Story } from "@/lib/library";
-import {
-  initialPosition,
-  readPosition,
-  readingProgress,
-  savePosition,
-  type ReadingPosition,
-} from "@/lib/progress";
-import { GeometricMark } from "./art";
+import { paragraphs, type Story } from "@/lib/library";
+import { initialPosition, readPosition, savePosition, type ReadingPosition } from "@/lib/progress";
+import { IllustratedSpread } from "./illustrated-spread";
+import { pageProgress } from "@/lib/reader-presentation";
 import { applyTheme, preferredTheme } from "@/lib/theme";
 
 export function Reader({
@@ -51,6 +46,7 @@ export function Reader({
   const [focus, setFocus] = useState(false);
   const [toc, setToc] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const [direction, setDirection] = useState<"next" | "previous" | "none">("none");
   const restoring = useRef(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -63,7 +59,7 @@ export function Reader({
     story.units.findIndex((u) => u.id === position.unitId),
   );
   const unit = story.units[index];
-  const percentage = readingProgress(story, position);
+  const percentage = pageProgress(index, story.units.length);
   const persist = useCallback(
     (p: ReadingPosition) => {
       positionRef.current = p;
@@ -155,6 +151,12 @@ export function Reader({
   function go(next: number, markComplete = false) {
     const target = story.units[next];
     if (!target || !unit) return;
+    const currentIndex = story.units.findIndex((u) => u.id === positionRef.current.unitId);
+    if (next === currentIndex) {
+      setToc(false);
+      return;
+    }
+    setDirection(next > currentIndex ? "next" : "previous");
     const completed = markComplete
       ? [...new Set([...positionRef.current.completed, unit.id])]
       : positionRef.current.completed;
@@ -270,36 +272,36 @@ export function Reader({
           تعذّر حفظ موضع القراءة في هذا المتصفح. لن يُستعاد بعد إغلاق الصفحة.
         </p>
       )}
-      <div
-        ref={bodyRef}
-        className={story.mode === "chapters" ? "reading-body" : "illustrated-page"}
-      >
-        <p className="text-xs text-muted-foreground mb-5">
-          {story.mode === "chapters" ? "الفصل" : "الصفحة"} {(index + 1).toLocaleString("ar")} من{" "}
-          {story.units.length.toLocaleString("ar")}
-        </p>
-        {story.mode === "illustrated" &&
-          (unit.image_url ? (
-            <img className="page-art" src={unit.image_url} alt={unit.image_alt} />
-          ) : (
-            <div className="page-placeholder">
-              <div>
-                <GeometricMark className="mx-auto size-20" />
-                <p className="text-xs mt-3">
-                  {preview ? "مساحة الرسم · بانتظار الرسوم المعتمدة" : BRAND}
-                </p>
-              </div>
-            </div>
-          ))}
-        <h1>{unit.title || story.title}</h1>
-        <div className={`story-text reader-font-${font}`}>
-          {paragraphs(unit.text).map((p, i) => (
-            <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
-              {p}
-            </p>
-          ))}
+      {story.mode === "illustrated" ? (
+        <div ref={bodyRef} className="illustrated-reader-area">
+          <IllustratedSpread
+            key={`${story.id}-${unit.id}`}
+            unit={unit}
+            title={story.title}
+            index={index}
+            total={story.units.length}
+            font={font}
+            preview={preview}
+            direction={direction}
+            onTurn={(step) => go(index + step, step > 0)}
+          />
         </div>
-      </div>
+      ) : (
+        <div ref={bodyRef} className="reading-body">
+          <p className="text-xs text-muted-foreground mb-5">
+            {story.mode === "chapters" ? "الفصل" : "الصفحة"} {(index + 1).toLocaleString("ar")} من{" "}
+            {story.units.length.toLocaleString("ar")}
+          </p>
+          <h1>{unit.title || story.title}</h1>
+          <div className={`story-text reader-font-${font}`}>
+            {paragraphs(unit.text).map((p, i) => (
+              <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
+                {p}
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
       <nav className="reader-navigation" aria-label="التنقل في الحكاية">
         <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
           <ArrowRight />

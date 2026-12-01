@@ -1,5 +1,8 @@
 # Current work
 
+- [x] Correct display progress independently of saved history in both readers
+- [x] Add desktop illustrated spreads, sampled phone backgrounds, and mirrored page turns with swipes
+- [x] Verify three distinct pages forward/backward on desktop and phone — temporary browser-only illustrations; saved drafts unchanged; 19 tests passed
 - [ ] Help create the owner's permanent administrator account, explain password setup, and verify admin access — waiting for owner to send/open the invitation
 - [x] Replace the temporary brand with مغامرات إيدير and the supplied trio artwork
 - [x] Apply the red-led light/dark palette across public, reading, and admin views
