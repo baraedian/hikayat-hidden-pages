@@ -1,5 +1,6 @@
 # Current work
 
+- [ ] Help create the owner's permanent administrator account, explain password setup, and verify admin access — waiting for owner email
 - [ ] Replace the temporary brand with مغامرات إيدير and the supplied trio artwork
 - [ ] Apply the red-led light/dark palette across public, reading, and admin views
 - [ ] Add the Idir face-and-fez favicon and verify desktop/mobile themes and reading progress
