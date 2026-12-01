@@ -187,6 +187,11 @@
 .menu-button {
   display: none;
 }
+@media (min-width: 768px) {
+  .site-header .header-start { order: 3; justify-content: flex-end; }
+  .site-header .brand { order: 2; }
+  .site-header .header-end { order: 1; justify-content: flex-start; }
+}
 .mobile-site-nav {
   display: none;
 }
