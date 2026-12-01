@@ -14,10 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      site_settings: {
+        Row: {
+          categories: NonNullable<Json>
+          id: string
+          logos: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          categories?: NonNullable<Json>
+          id?: string
+          logos?: NonNullable<Json>
+        }
+        Update: {
+          categories?: NonNullable<Json>
+          id?: string
+          logos?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       stories: {
         Row: {
           age_group: string
           author: string
+          category_id: string
           cover_alt: string
           cover_path: string
           created_at: string
@@ -28,12 +48,14 @@ export type Database = {
           mode: string
           published: boolean
           title: string
-          units: Json
+          units: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_group?: string
           author?: string
+          category_id?: string
           cover_alt?: string
           cover_path?: string
           created_at?: string
@@ -44,12 +66,13 @@ export type Database = {
           mode?: string
           published?: boolean
           title: string
-          units?: Json
+          units?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           age_group?: string
           author?: string
+          category_id?: string
           cover_alt?: string
           cover_path?: string
           created_at?: string
@@ -60,10 +83,64 @@ export type Database = {
           mode?: string
           published?: boolean
           title?: string
-          units?: Json
+          units?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
+      }
+      story_translations: {
+        Row: {
+          audio_path: string
+          cover_alt: string
+          cover_path: string
+          description: string
+          locale: string
+          seo_description: string
+          seo_title: string
+          status: string
+          story_id: string
+          title: string
+          units: NonNullable<Json>
+          video_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path?: string
+          cover_alt?: string
+          cover_path?: string
+          description?: string
+          locale: string
+          seo_description?: string
+          seo_title?: string
+          status?: string
+          story_id: string
+          title?: string
+          units?: NonNullable<Json>
+          video_path?: string
+        }
+        Update: {
+          audio_path?: string
+          cover_alt?: string
+          cover_path?: string
+          description?: string
+          locale?: string
+          seo_description?: string
+          seo_title?: string
+          status?: string
+          story_id?: string
+          title?: string
+          units?: NonNullable<Json>
+          video_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_translations_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -71,6 +148,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -95,6 +173,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      public_story_editions: {
+        Args: { _id?: string; _locale: string }
+        Returns: Json[]
+      }
+      published_media_reference: { Args: { _path: string }; Returns: boolean }
+      save_multilingual_story: { Args: { _story: Json }; Returns: string }
     }
     Enums: {
       app_role: "admin"

@@ -1,57 +1,100 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, ArrowRight } from "lucide-react";
-import { BRAND } from "@/lib/library";
+import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { brands, languageNames, useLanguage, type Locale } from "@/lib/i18n";
 import { BrandLogo } from "./brand-logo";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageSelector } from "./language-selector";
 export function Header() {
+  const { locale, t } = useLanguage();
   return (
     <header className="site-width site-header">
-      <Link to="/" className="brand" aria-label={`${BRAND} — الصفحة الرئيسية`}>
+      <Link to="/$lang" params={{ lang: locale }} className="brand" aria-label={brands[locale]}>
         <BrandLogo className="brand-logo" />
       </Link>
-      <nav className="header-nav flex items-center gap-6" aria-label="التنقل الرئيسي">
-        <Link to="/" className="nav-link active">
-          المكتبة
+      <nav
+        className="header-nav flex items-center gap-4 flex-wrap"
+        aria-label={t("التنقل الرئيسي")}
+      >
+        <Link to="/$lang" params={{ lang: locale }} className="nav-link active">
+          {t("المكتبة")}
         </Link>
-        <span className="header-caption text-xs text-muted-foreground">
-          مغامرات صغيرة، آفاق واسعة
-        </span>
+        <a href="https://shop.idir.world" className="nav-link">
+          {t("المتجر")}
+        </a>
+        <LanguageSelector />
         <ThemeToggle />
       </nav>
     </header>
   );
 }
 export function Footer() {
+  const { locale, t } = useLanguage();
   return (
     <footer className="site-width site-footer">
-      <span>{BRAND} · حكايات أصلية من المغرب</span>
-      <div className="flex items-center gap-6">
-        <span>كل حكاية، بداية جديدة</span>
+      <div className="flex items-center gap-4">
+        <BrandLogo className="footer-logo" />
+        <span>
+          {brands[locale]} · {t("حكايات أصلية من المغرب")}
+        </span>
+      </div>
+      <div className="flex items-center gap-5">
+        <a href="https://shop.idir.world" className="nav-link">
+          {t("المتجر")}
+        </a>
         <Link to="/admin" className="nav-link">
-          إدارة المكتبة
+          {t("إدارة المكتبة")}
         </Link>
       </div>
     </footer>
   );
 }
 export function LoadingState() {
+  const { t } = useLanguage();
   return (
     <div role="status" className="empty-library">
       <BookOpen className="size-8 animate-pulse text-link" />
-      <p>جارٍ تحميل الحكايات…</p>
+      <p>{t("جارٍ تحميل الحكايات…")}</p>
     </div>
   );
 }
-export function Unavailable() {
+export function Unavailable({
+  id,
+  available = [],
+  read = false,
+  unit,
+}: {
+  id?: string;
+  available?: Locale[];
+  read?: boolean;
+  unit?: string | undefined;
+}) {
+  const { locale, t } = useLanguage();
   return (
     <main className="site-width empty-library">
-      <h1 className="section-label">هذه الحكاية غير متاحة</h1>
-      <p>قد تكون مسودة خاصة أو لم تُنشر بعد.</p>
+      <h1 className="section-label">{t("هذه الحكاية غير متاحة")}</h1>
+      <p>{t("هذه الترجمة غير متاحة بعد.")}</p>
+      {id && available.length > 0 && (
+        <>
+          <p>{t("اقرأ بلغة أخرى")}</p>
+          <div className="flex gap-3 flex-wrap">
+            {available.map((l) => (
+              <Button key={l} asChild variant="secondary">
+                <Link
+                  to={read ? "/$lang/read/$id" : "/$lang/stories/$id"}
+                  params={{ lang: l, id }}
+                  search={read ? { ...(unit ? { unit } : {}), switched: true } : {}}
+                >
+                  {languageNames[l]}
+                </Link>
+              </Button>
+            ))}
+          </div>
+        </>
+      )}
       <Button asChild variant="outline">
-        <Link to="/">
-          <ArrowRight />
-          العودة إلى المكتبة
+        <Link to="/$lang" params={{ lang: locale }}>
+          {t("العودة إلى المكتبة")}
         </Link>
       </Button>
     </main>

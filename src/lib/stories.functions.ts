@@ -3,9 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { storySchema, type Story } from "./library";
+import { storySchema, editionSchema, type Story } from "./library";
 
-function publicClient() {
+export function publicClient() {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("تعذّر الاتصال بالمكتبة");
@@ -43,6 +43,8 @@ async function withMedia(
       return {
         ...story,
         cover_url: await image(story.cover_path),
+        audio_url: await image(story.audio_path ?? ""),
+        video_url: await image(story.video_path ?? ""),
         units: await Promise.all(
           story.units.map(async (u) => ({ ...u, image_url: await image(u.image_path) })),
         ),
@@ -50,29 +52,97 @@ async function withMedia(
     }),
   );
 }
-export const listPublishedStories = createServerFn({ method: "GET" }).handler(async () => {
-  const client = publicClient();
-  const { data, error } = await client
-    .from("stories")
-    .select("*")
-    .eq("published", true)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error("تعذّر تحميل القصص. حاول مرة أخرى.");
-  return withMedia(client, data ?? []);
-});
-export const getPublishedStory = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ id: z.string().uuid() }))
+const localeInput = z.enum(["ar", "fr", "en"]).default("ar");
+export const listPublishedStories = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ locale: localeInput }).default({ locale: "ar" }))
   .handler(async ({ data: input }) => {
     const client = publicClient();
-    const { data, error } = await client
+    const { data, error } = await client.rpc("public_story_editions", { _locale: input.locale });
+    if (error) throw new Error("Unable to load stories");
+    return withMedia(client, data ?? []);
+  });
+export const getPublishedStory = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ id: z.string().uuid(), locale: localeInput }))
+  .handler(async ({ data: input }) => {
+    const client = publicClient();
+    const { data, error } = await client.rpc("public_story_editions", {
+      _id: input.id,
+      _locale: input.locale,
+    });
+    if (error) throw new Error("Unable to load story");
+    return (await withMedia(client, data ?? []))[0] ?? null;
+  });
+export const availableLanguages = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { data: rows, error } = await publicClient()
+      .from("story_translations")
+      .select("locale")
+      .eq("story_id", data.id)
+      .eq("status", "published");
+    if (error) throw new Error("Unable to load editions");
+    return (rows ?? []).map((r) => localeInput.parse(r.locale));
+  });
+async function adminMedia(client: ReturnType<typeof publicClient>, rows: unknown[]) {
+  const stories = await withMedia(client, rows);
+  return Promise.all(
+    stories.map(async (story) => {
+      const { data, error } = await client
+        .from("story_translations")
+        .select("*")
+        .eq("story_id", story.id);
+      if (error) throw error;
+      return { ...story, translations: (data ?? []).map((e) => editionSchema.parse(e)) };
+    }),
+  );
+}
+export const previewEdition = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid(), locale: localeInput }))
+  .handler(async ({ context, data }) => {
+    const { data: allowed } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!allowed) throw new Error("Forbidden");
+    const { data: row } = await context.supabase
       .from("stories")
       .select("*")
-      .eq("id", input.id)
-      .eq("published", true)
+      .eq("id", data.id)
       .maybeSingle();
-    if (error) throw new Error("تعذّر تحميل القصة");
-    if (!data) return null;
-    return (await withMedia(client, [data]))[0] ?? null;
+    if (!row) return null;
+    const { data: e } = await context.supabase
+      .from("story_translations")
+      .select("*")
+      .eq("story_id", data.id)
+      .eq("locale", data.locale)
+      .maybeSingle();
+    if (!e) return null;
+    const shared = storySchema.parse(row);
+    const edition = editionSchema.parse(e);
+    return (
+      (
+        await withMedia(context.supabase, [
+          {
+            ...shared,
+            ...edition,
+            published: edition.status === "published",
+            locale: data.locale,
+            cover_path: edition.cover_path || shared.cover_path,
+            units: shared.units.map((u) => {
+              const x = edition.units.find((v) => v.id === u.id);
+              return {
+                ...u,
+                title: x?.title ?? "",
+                text: x?.text ?? "",
+                image_alt: x?.image_alt ?? "",
+                image_path: x?.image_path || u.image_path,
+              };
+            }),
+          },
+        ])
+      )[0] ?? null
+    );
   });
 export const listAdminStories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -87,7 +157,7 @@ export const listAdminStories = createServerFn({ method: "GET" })
       .select("*")
       .order("created_at", { ascending: false });
     if (error) throw new Error("تعذّر تحميل المسودات");
-    return withMedia(context.supabase, data ?? []);
+    return adminMedia(context.supabase, data ?? []);
   });
 export const getAdminStory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -104,7 +174,7 @@ export const getAdminStory = createServerFn({ method: "GET" })
       .eq("id", input.id)
       .maybeSingle();
     if (error) throw new Error("تعذّر تحميل المسودة");
-    return data ? ((await withMedia(context.supabase, [data]))[0] ?? null) : null;
+    return data ? ((await adminMedia(context.supabase, [data]))[0] ?? null) : null;
   });
 export const saveStory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -115,7 +185,16 @@ export const saveStory = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (!allowed) throw new Error("غير مسموح بتعديل المحتوى");
-    const { error } = await context.supabase.from("stories").upsert(data);
+    const translations = data.translations ?? [
+      editionSchema.parse({
+        ...data,
+        locale: "ar",
+        status: data.published ? "published" : "draft",
+      }),
+    ];
+    const { error } = await context.supabase.rpc("save_multilingual_story", {
+      _story: JSON.parse(JSON.stringify({ ...data, translations })),
+    });
     if (error) throw new Error("تعذّر الحفظ. تأكد من اكتمال المحتوى قبل النشر.");
     return { id: data.id };
   });

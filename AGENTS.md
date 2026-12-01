@@ -36,7 +36,11 @@ use the editor.
 - Store ordered story pages/chapters as validated JSON on each story; atomic saves keep ordering and publication consistent.
 - Route public reads through anonymous RLS-scoped server functions and administrator reads/writes through authenticated role checks; never use privileged clients for ordinary content access.
 - Keep all media in a private bucket; visitor access requires a published story reference, and signed display URLs expire after 60 seconds.
-- Persist guest reading positions locally per story using unit IDs and paragraph-relative anchors; character-weighted chapter progress remains meaningful across layout changes.
+- Persist guest reading positions locally per story and locale using unit IDs and paragraph-relative anchors; keep the legacy Arabic key for existing readers.
 - Use one reusable reader for public reading and protected previews; drafts never enter public loaders.
 - Keep toolbar progress derived from the displayed unit index, separate from persisted reading history, so backward navigation remains accurate.
 - Render illustrated units through one keyed spread; sample bottom-edge colors in the browser with theme fallbacks so image, text, and background stay synchronized without server image processing.
+
+- Keep translations in linked RLS-protected edition rows; public projection functions filter publication before composing shared page order and artwork, preventing draft-text leakage.
+- Save shared story data and all editions through one authenticated security-invoker transaction; validate every published edition against stable shared page IDs.
+- Centralize interface language in the URL-backed language context; keep administrator interface preference independent from editor and preview content language.

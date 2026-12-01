@@ -1,3 +1,27 @@
+# Multilingual validation — 1 December 2026
+
+- Existing four Arabic stories: original IDs, ordered pages, covers and unpublished statuses preserved exactly in Arabic editions. No manuscripts were translated or overwritten.
+- Signed in as the permanent administrator and verified real UI creation, independent Arabic/French/English edits, tab switching without data loss, save and reload.
+- Temporary verification story: published Arabic alone, then French; English remained a draft. An anonymous Data API query returned only the published Arabic row before French publication. Direct English reading showed an unavailable message and an Arabic link.
+- Real public reader: corresponding stable page survived a language switch; progress followed 0 → 50 → 100 → 50; missing page showed the beginning and an explanation; refresh after switching restored the most recently displayed page.
+- Real private English phone preview rendered draft content only after administrator sign-in.
+- Temporary shared illustration upload rendered left of text on desktop in Arabic and French; phone layout displayed the integrated background/fallback. French rightward swipe advanced the page. All three phone library layouts had no horizontal overflow; supplied logos kept their proportions.
+- Language selection persisted through visiting the root URL. HTML language and direction matched Arabic RTL and French/English LTR. Administrator interface preference remained independent from content tabs.
+- Settings save/read-back verified; the original settings were preserved. Temporary story and uploaded verification artwork removed; final query confirms only the four original unpublished stories remain.
+- Automated suite: 30 tests covering preservation, independent publication eligibility, shared page IDs/order, alternative text, shared/overridden artwork, language storage, French accent/case search, direction-sensitive swipes and page progress.
+- Automatic compilation succeeded. No browser runtime errors occurred in completed flows.
+
+## Security review
+
+Public edition projection and published-media reference SQL functions intentionally use fixed-search-path security-definer reads to combine unpublished shared scaffolding with published editions. They return only the selected published edition or a boolean media-reference check; no drafts, tokens or administrator data. Public direct edition reads are RLS-filtered. Saves use authenticated role checks and a security-invoker transaction. Existing role-check and multiple-select-policy advisories are intentional; no privileged application client or wider anonymous table policy was added.
+
+## Owner input and launch
+
+- Supply/write French and English manuscripts, alt text, optional media and translated category names. Missing translations remain unavailable rather than showing Arabic under a different language.
+- Optional custom logo replacements can be uploaded independently in Settings; supplied Arabic/French/English logos already work.
+- Website publication remains an owner action; this project is still unpublished.
+- Owner invitation/recovery email delivery is not verified through the owner's mailbox; permanent administrator panel access is verified.
+
 # First-version validation
 
 ## Final-brand update

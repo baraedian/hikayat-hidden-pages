@@ -1,3 +1,4 @@
+import { direction as readingDirection, translate, brands, type Locale } from "@/lib/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BRAND, paragraphs, type Unit } from "@/lib/library";
 import { edgePalette, swipeStep } from "@/lib/reader-presentation";
@@ -12,7 +13,9 @@ export function IllustratedSpread({
   preview,
   direction,
   onTurn,
+  locale,
 }: {
+  locale: Locale;
   unit: Unit;
   title: string;
   index: number;
@@ -22,6 +25,7 @@ export function IllustratedSpread({
   direction: "next" | "previous" | "none";
   onTurn: (step: number) => void;
 }) {
+  const t = (s: string) => translate(s, locale);
   const [palette, setPalette] = useState<ReturnType<typeof edgePalette>>(null);
   const [failed, setFailed] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -73,11 +77,19 @@ export function IllustratedSpread({
   return (
     <article
       className="illustrated-spread"
-      data-turn={direction}
+      data-turn={
+        locale === "ar"
+          ? direction
+          : direction === "next"
+            ? "previous"
+            : direction === "previous"
+              ? "next"
+              : "none"
+      }
       data-unit={unit.id}
       style={tokens}
       onTouchStart={(event) => {
-        if (!window.matchMedia("(max-width: 767px)").matches || event.touches.length !== 1) {
+        if (event.touches.length !== 1) {
           touch.current = null;
           return;
         }
@@ -92,7 +104,11 @@ export function IllustratedSpread({
         touch.current = null;
         const end = event.changedTouches[0];
         if (!start || !end) return;
-        const step = swipeStep(end.clientX - start.x, end.clientY - start.y);
+        const step = swipeStep(
+          end.clientX - start.x,
+          end.clientY - start.y,
+          readingDirection(locale),
+        );
         if (step) onTurn(step);
       }}
     >
@@ -109,15 +125,16 @@ export function IllustratedSpread({
             <div>
               <GeometricMark className="mx-auto size-20" />
               <p className="text-xs mt-3">
-                {preview ? "مساحة الرسم · بانتظار الرسوم المعتمدة" : BRAND}
+                {preview ? t("مساحة الرسم · بانتظار الرسوم المعتمدة") : brands[locale]}
               </p>
             </div>
           </div>
         )}
       </div>
-      <div className="spread-copy" dir="rtl">
+      <div className="spread-copy" dir={readingDirection(locale)}>
         <p className="spread-page-number">
-          الصفحة {(index + 1).toLocaleString("ar")} من {total.toLocaleString("ar")}
+          {t("الصفحة")} {(index + 1).toLocaleString(locale)} {t("من")}{" "}
+          {total.toLocaleString(locale)}
         </p>
         <h1>{unit.title || title}</h1>
         <div className={`story-text reader-font-${font}`}>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Mail, ArrowRight, LockKeyhole } from "lucide-react";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/auth")({
   component: Auth,
 });
 function Auth() {
+  const { t, locale } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +30,7 @@ function Auth() {
           redirectTo: `${window.location.origin}/auth/password`,
         });
         if (result.error) throw result.error;
-        setMessage("إذا كان البريد مرتبطًا بحساب، فستصلك رسالة لاستعادة كلمة المرور.");
+        setMessage(t("إذا كان البريد مرتبطًا بحساب، فستصلك رسالة لاستعادة كلمة المرور."));
       } else {
         const result = await supabase.auth.signInWithPassword({ email, password });
         if (result.error) throw result.error;
@@ -36,7 +38,9 @@ function Auth() {
       }
     } catch {
       setError(
-        reset ? "تعذّر إرسال الرسالة. حاول لاحقًا." : "تعذّر الدخول. تحقّق من البريد وكلمة المرور.",
+        reset
+          ? t("تعذّر إرسال الرسالة. حاول لاحقًا.")
+          : t("تعذّر الدخول. تحقّق من البريد وكلمة المرور."),
       );
     } finally {
       setBusy(false);
@@ -47,15 +51,15 @@ function Auth() {
       <Header />
       <main className="auth-panel">
         <LockKeyhole className="size-7 text-link mb-5" />
-        <h1>{reset ? "استعادة كلمة المرور" : "أهلًا بصانع الحكايات"}</h1>
+        <h1>{reset ? t("استعادة كلمة المرور") : t("أهلًا بصانع الحكايات")}</h1>
         <p className="text-sm text-muted-foreground leading-7 mb-7">
           {reset
-            ? "أدخل البريد المرتبط بحساب الإدارة."
-            : "دخول خاص لإدارة القصص والرسوم. لا يحتاج القرّاء إلى حساب."}
+            ? t("أدخل البريد المرتبط بحساب الإدارة.")
+            : t("دخول خاص لإدارة القصص والرسوم. لا يحتاج القرّاء إلى حساب.")}
         </p>
         <form onSubmit={submit} className="space-y-5">
           <label className="form-field">
-            البريد الإلكتروني
+            {t("البريد الإلكتروني")}
             <input
               type="email"
               dir="ltr"
@@ -67,7 +71,7 @@ function Auth() {
           </label>
           {!reset && (
             <label className="form-field">
-              كلمة المرور
+              {t("كلمة المرور")}
               <input
                 type="password"
                 dir="ltr"
@@ -90,7 +94,7 @@ function Auth() {
           )}
           <Button type="submit" disabled={busy} className="w-full">
             {reset ? <Mail /> : <LockKeyhole />}
-            {busy ? "لحظة من فضلك…" : reset ? "إرسال رابط الاستعادة" : "دخول الإدارة"}
+            {busy ? t("لحظة من فضلك…") : reset ? t("إرسال رابط الاستعادة") : t("دخول الإدارة")}
           </Button>
         </form>
         <Button
@@ -102,15 +106,15 @@ function Auth() {
             setMessage("");
           }}
         >
-          {reset ? "العودة إلى الدخول" : "نسيت كلمة المرور؟"}
+          {reset ? t("العودة إلى الدخول") : t("نسيت كلمة المرور؟")}
         </Button>
         <p className="text-xs text-muted-foreground mt-5 leading-7">
-          حسابات الإدارة متاحة بالدعوة فقط.
+          {t("حسابات الإدارة متاحة بالدعوة فقط.")}
         </p>
         <Button asChild variant="ghost" className="mt-5">
-          <Link to="/">
+          <Link to="/$lang" params={{ lang: locale }}>
             <ArrowRight />
-            العودة إلى المكتبة
+            {t("العودة إلى المكتبة")}
           </Link>
         </Button>
       </main>

@@ -1,5 +1,8 @@
+import { useLanguage } from "@/lib/i18n";
+import { progressKey, switchPosition } from "@/lib/editions";
+import { LanguageSelector } from "./language-selector";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -31,11 +34,20 @@ export function Reader({
   story,
   preview = false,
   requestedUnit,
+  switched = false,
 }: {
   story: Story;
   preview?: boolean;
   requestedUnit?: string | undefined;
+  switched?: boolean;
 }) {
+  const { locale, t, dir } = useLanguage();
+  const navigate = useNavigate();
+  const [showSwitchFallback] = useState(
+    () => switched && switchPosition(story.units, requestedUnit).fallback,
+  );
+  const storageKey = progressKey(story.id, locale);
+  const switchTarget = switchPosition(story.units, requestedUnit);
   const [position, setPosition] = useState<ReadingPosition>(() =>
     initialPosition(story.units[0]?.id ?? ""),
   );
@@ -64,9 +76,9 @@ export function Reader({
     (p: ReadingPosition) => {
       positionRef.current = p;
       setPosition(p);
-      setStorageError(!savePosition(story.id, p));
+      setStorageError(!savePosition(storageKey, p));
     },
-    [story.id],
+    [storageKey],
   );
   const restore = useCallback(
     (p: ReadingPosition) => {
@@ -93,18 +105,29 @@ export function Reader({
     [story.mode],
   );
   useEffect(() => {
-    const saved = readPosition(story.id);
+    const saved = readPosition(storageKey);
     const requested = story.units.find((u) => u.id === requestedUnit);
     const validSaved = saved && story.units.some((u) => u.id === saved.unitId) ? saved : null;
     const p =
-      requested && requested.id !== validSaved?.unitId
-        ? { ...initialPosition(requested.id), completed: validSaved?.completed ?? [] }
+      switched || (requested && requested.id !== validSaved?.unitId)
+        ? { ...initialPosition(switchTarget.unitId), completed: validSaved?.completed ?? [] }
         : (validSaved ?? initialPosition(story.units[0]?.id ?? ""));
     positionRef.current = p;
+    if (switched || requestedUnit) savePosition(storageKey, p);
     setPosition(p);
     setReady(true);
     restore(p);
-  }, [story.id, story.units, requestedUnit, restore]);
+  }, [story.id, story.units, requestedUnit, restore, storageKey, switched, switchTarget.unitId]);
+  useEffect(() => {
+    if (ready && switched && !preview)
+      void navigate({
+        to: "/$lang/read/$id",
+        params: { lang: locale, id: story.id },
+        search: {},
+        replace: true,
+        resetScroll: false,
+      });
+  }, [ready, switched, preview, navigate, locale, story.id]);
   useEffect(() => {
     if (!ready || story.mode !== "chapters") return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -184,29 +207,32 @@ export function Reader({
     return (
       <main className="empty-library">
         <BookOpen />
-        <h1>لا توجد صفحات للمعاينة بعد</h1>
+        <h1>{t("لا توجد صفحات للمعاينة بعد")}</h1>
         <Button asChild variant="outline">
-          <Link to={preview ? "/admin" : "/"}>العودة</Link>
+          <Link to={preview ? "/admin" : "/$lang"} params={{ lang: locale }}>
+            {t("العودة")}
+          </Link>
         </Button>
       </main>
     );
   return (
-    <main className="reader" data-theme={dark ? "dark" : "light"} data-focus={focus}>
+    <main className="reader" data-theme={dark ? "dark" : "light"} data-focus={focus} dir={dir}>
       <header className="reader-header">
         <div className="reader-toolbar">
           <Button asChild variant="ghost">
-            <Link to={preview ? "/admin" : "/"}>
+            <Link to={preview ? "/admin" : "/$lang"} params={{ lang: locale }}>
               <ArrowRight />
-              <span className="text-xs">{preview ? "الإدارة" : "المكتبة"}</span>
+              <span className="text-xs">{preview ? t("الإدارة") : t("المكتبة")}</span>
             </Link>
           </Button>
           <span className="reader-title text-sm font-medium">{story.title}</span>
           <div className="reader-tools">
+            {!preview && <LanguageSelector unit={unit.id} />}
             <Button
               variant="ghost"
               size="icon"
-              aria-label="المحتويات"
-              title="المحتويات"
+              aria-label={t("المحتويات")}
+              title={t("المحتويات")}
               onClick={() => setToc(true)}
             >
               <List />
@@ -214,8 +240,8 @@ export function Reader({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="تصغير الخط"
-              title="تصغير الخط"
+              aria-label={t("تصغير الخط")}
+              title={t("تصغير الخط")}
               disabled={font === 0}
               onClick={() => resizeFont(font - 1)}
             >
@@ -224,8 +250,8 @@ export function Reader({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="تكبير الخط"
-              title="تكبير الخط"
+              aria-label={t("تكبير الخط")}
+              title={t("تكبير الخط")}
               disabled={font === 3}
               onClick={() => resizeFont(font + 1)}
             >
@@ -234,8 +260,8 @@ export function Reader({
             <Button
               variant="ghost"
               size="icon"
-              aria-label={dark ? "القراءة النهارية" : "القراءة الليلية"}
-              title={dark ? "القراءة النهارية" : "القراءة الليلية"}
+              aria-label={dark ? t("القراءة النهارية") : t("القراءة الليلية")}
+              title={dark ? t("القراءة النهارية") : t("القراءة الليلية")}
               onClick={() => {
                 const next = !dark;
                 setDark(next);
@@ -247,35 +273,42 @@ export function Reader({
             <Button
               variant="ghost"
               size="icon"
-              aria-label={focus ? "إنهاء القراءة الهادئة" : "القراءة الهادئة"}
-              title={focus ? "إنهاء القراءة الهادئة" : "القراءة الهادئة"}
+              aria-label={focus ? t("إنهاء القراءة الهادئة") : t("القراءة الهادئة")}
+              title={focus ? t("إنهاء القراءة الهادئة") : t("القراءة الهادئة")}
               onClick={() => setFocus(!focus)}
             >
               {focus ? <Minimize /> : <Maximize />}
             </Button>
             <span className="reader-percentage text-xs min-w-10 text-center" aria-live="polite">
-              {percentage.toLocaleString("ar")}٪
+              {percentage.toLocaleString(locale)}
+              {locale === "ar" ? "٪" : "%"}
             </span>
           </div>
         </div>
         <div className="reader-progress">
-          <progress value={percentage} max={100} aria-label="موضع القراءة" />
+          <progress value={percentage} max={100} aria-label={t("موضع القراءة")} />
         </div>
       </header>
+      {showSwitchFallback && (
+        <p className="notice" role="status">
+          {t("بدأنا من الصفحة الأولى لأن الصفحة المقابلة غير متاحة.")}
+        </p>
+      )}
       {preview && !focus && (
         <p className="notice text-center">
-          معاينة خاصة{story.is_sample ? " · نص تجريبي قابل للاستبدال" : ""}
+          {t("معاينة خاصة")}
+          {story.is_sample ? ` · ${t("نص تجريبي قابل للاستبدال")}` : ""}
         </p>
       )}
       {storageError && (
         <p role="alert" className="notice">
-          تعذّر حفظ موضع القراءة في هذا المتصفح. لن يُستعاد بعد إغلاق الصفحة.
+          {t("تعذّر حفظ موضع القراءة في هذا المتصفح. لن يُستعاد بعد إغلاق الصفحة.")}
         </p>
       )}
       {story.mode === "illustrated" ? (
         <div ref={bodyRef} className="illustrated-reader-area">
           <IllustratedSpread
-            key={`${story.id}-${unit.id}`}
+            key={`${story.id}-${locale}-${unit.id}`}
             unit={unit}
             title={story.title}
             index={index}
@@ -283,14 +316,16 @@ export function Reader({
             font={font}
             preview={preview}
             direction={direction}
+            locale={locale}
             onTurn={(step) => go(index + step, step > 0)}
           />
         </div>
       ) : (
         <div ref={bodyRef} className="reading-body">
           <p className="text-xs text-muted-foreground mb-5">
-            {story.mode === "chapters" ? "الفصل" : "الصفحة"} {(index + 1).toLocaleString("ar")} من{" "}
-            {story.units.length.toLocaleString("ar")}
+            {t(story.mode === "chapters" ? t("الفصل") : t("الصفحة"))}{" "}
+            {(index + 1).toLocaleString(locale)} {t("من")}{" "}
+            {story.units.length.toLocaleString(locale)}
           </p>
           <h1>{unit.title || story.title}</h1>
           <div className={`story-text reader-font-${font}`}>
@@ -302,27 +337,49 @@ export function Reader({
           </div>
         </div>
       )}
-      <nav className="reader-navigation" aria-label="التنقل في الحكاية">
+      <div className="reading-media site-width">
+        {story.audio_url ? (
+          <audio
+            key={`${locale}-${story.audio_url}`}
+            controls
+            src={story.audio_url}
+            aria-label={t("التسجيل الصوتي")}
+          />
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {t("التسجيل الصوتي غير متاح بهذه اللغة.")}
+          </p>
+        )}
+        {story.video_url && (
+          <video
+            key={`${locale}-${story.video_url}`}
+            controls
+            src={story.video_url}
+            aria-label={t("الفيديو")}
+          />
+        )}
+      </div>
+      <nav className="reader-navigation" aria-label={t("التنقل في الحكاية")}>
         <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
           <ArrowRight />
-          السابق
+          {t("السابق")}
         </Button>
         {index < story.units.length - 1 ? (
           <Button onClick={() => go(index + 1, true)}>
-            التالي
+            {t("التالي")}
             <ArrowLeft />
           </Button>
         ) : (
           <Button onClick={complete} disabled={position.completed.includes(unit.id)}>
             <Check />
-            {position.completed.includes(unit.id) ? "اكتملت الحكاية" : "إنهاء الحكاية"}
+            {position.completed.includes(unit.id) ? t("اكتملت الحكاية") : t("إنهاء الحكاية")}
           </Button>
         )}
       </nav>
       <Dialog open={toc} onOpenChange={setToc}>
         <DialogContent dir="rtl">
           <DialogHeader>
-            <DialogTitle>محتويات الحكاية</DialogTitle>
+            <DialogTitle>{t("محتويات الحكاية")}</DialogTitle>
             <DialogDescription>{story.title}</DialogDescription>
           </DialogHeader>
           <div className="max-h-96 overflow-y-auto">
@@ -333,8 +390,8 @@ export function Reader({
                 className="w-full justify-start mb-1"
                 onClick={() => go(i)}
               >
-                <span>{(i + 1).toLocaleString("ar")}</span>
-                {u.title || "صفحة"}
+                <span>{(i + 1).toLocaleString(locale)}</span>
+                {u.title || t("صفحة")}
               </Button>
             ))}
           </div>

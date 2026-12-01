@@ -10,19 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LangRouteRouteImport } from './routes/$lang/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as LangIndexRouteImport } from './routes/$lang/index'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthPasswordRouteImport } from './routes/auth_.password'
 import { Route as ReadIdRouteImport } from './routes/read.$id'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
+import { Route as LangReadIdRouteImport } from './routes/$lang/read.$id'
+import { Route as LangStoriesIdRouteImport } from './routes/$lang/stories.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminEditIdRouteImport } from './routes/_authenticated/admin.edit.$id'
 import { Route as AuthenticatedAdminPreviewIdRouteImport } from './routes/_authenticated/admin.preview.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangRouteRoute = LangRouteRouteImport.update({
+  id: '/$lang',
+  path: '/$lang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -33,6 +43,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LangIndexRoute = LangIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangRouteRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
@@ -54,11 +69,27 @@ const StoriesIdRoute = StoriesIdRouteImport.update({
   path: '/stories/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangReadIdRoute = LangReadIdRouteImport.update({
+  id: '/read/$id',
+  path: '/read/$id',
+  getParentRoute: () => LangRouteRoute,
+} as any)
+const LangStoriesIdRoute = LangStoriesIdRouteImport.update({
+  id: '/stories/$id',
+  path: '/stories/$id',
+  getParentRoute: () => LangRouteRoute,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminEditIdRoute =
   AuthenticatedAdminEditIdRouteImport.update({
     id: '/edit/$id',
@@ -74,11 +105,16 @@ const AuthenticatedAdminPreviewIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/auth/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/read/$id': typeof LangReadIdRoute
+  '/$lang/stories/$id': typeof LangStoriesIdRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/edit/$id': typeof AuthenticatedAdminEditIdRoute
   '/admin/preview/$id': typeof AuthenticatedAdminPreviewIdRoute
@@ -89,6 +125,10 @@ export interface FileRoutesByTo {
   '/auth/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/$lang': typeof LangIndexRoute
+  '/$lang/read/$id': typeof LangReadIdRoute
+  '/$lang/stories/$id': typeof LangStoriesIdRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/edit/$id': typeof AuthenticatedAdminEditIdRoute
   '/admin/preview/$id': typeof AuthenticatedAdminPreviewIdRoute
@@ -96,12 +136,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/auth_/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/read/$id': typeof LangReadIdRoute
+  '/$lang/stories/$id': typeof LangStoriesIdRoute
+  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/edit/$id': typeof AuthenticatedAdminEditIdRoute
   '/_authenticated/admin/preview/$id': typeof AuthenticatedAdminPreviewIdRoute
@@ -110,11 +155,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$lang'
     | '/auth'
     | '/admin'
     | '/auth/password'
     | '/read/$id'
     | '/stories/$id'
+    | '/$lang/'
+    | '/$lang/read/$id'
+    | '/$lang/stories/$id'
+    | '/admin/settings'
     | '/admin/'
     | '/admin/edit/$id'
     | '/admin/preview/$id'
@@ -125,18 +175,27 @@ export interface FileRouteTypes {
     | '/auth/password'
     | '/read/$id'
     | '/stories/$id'
+    | '/$lang'
+    | '/$lang/read/$id'
+    | '/$lang/stories/$id'
+    | '/admin/settings'
     | '/admin'
     | '/admin/edit/$id'
     | '/admin/preview/$id'
   id:
     | '__root__'
     | '/'
+    | '/$lang'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/admin'
     | '/auth_/password'
     | '/read/$id'
     | '/stories/$id'
+    | '/$lang/'
+    | '/$lang/read/$id'
+    | '/$lang/stories/$id'
+    | '/_authenticated/admin/settings'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/edit/$id'
     | '/_authenticated/admin/preview/$id'
@@ -144,6 +203,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LangRouteRoute: typeof LangRouteRouteWithChildren
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   AuthPasswordRoute: typeof AuthPasswordRoute
@@ -160,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang': {
+      id: '/$lang'
+      path: '/$lang'
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -173,6 +240,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$lang/': {
+      id: '/$lang/'
+      path: '/'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRouteRoute
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -202,11 +276,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/read/$id': {
+      id: '/$lang/read/$id'
+      path: '/read/$id'
+      fullPath: '/$lang/read/$id'
+      preLoaderRoute: typeof LangReadIdRouteImport
+      parentRoute: typeof LangRouteRoute
+    }
+    '/$lang/stories/$id': {
+      id: '/$lang/stories/$id'
+      path: '/stories/$id'
+      fullPath: '/$lang/stories/$id'
+      preLoaderRoute: typeof LangStoriesIdRouteImport
+      parentRoute: typeof LangRouteRoute
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings': {
+      id: '/_authenticated/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/edit/$id': {
@@ -226,13 +321,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LangRouteRouteChildren {
+  LangIndexRoute: typeof LangIndexRoute
+  LangReadIdRoute: typeof LangReadIdRoute
+  LangStoriesIdRoute: typeof LangStoriesIdRoute
+}
+
+const LangRouteRouteChildren: LangRouteRouteChildren = {
+  LangIndexRoute: LangIndexRoute,
+  LangReadIdRoute: LangReadIdRoute,
+  LangStoriesIdRoute: LangStoriesIdRoute,
+}
+
+const LangRouteRouteWithChildren = LangRouteRoute._addFileChildren(
+  LangRouteRouteChildren,
+)
+
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminEditIdRoute: typeof AuthenticatedAdminEditIdRoute
   AuthenticatedAdminPreviewIdRoute: typeof AuthenticatedAdminPreviewIdRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminEditIdRoute: AuthenticatedAdminEditIdRoute,
   AuthenticatedAdminPreviewIdRoute: AuthenticatedAdminPreviewIdRoute,
@@ -254,6 +367,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LangRouteRoute: LangRouteRouteWithChildren,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   AuthPasswordRoute: AuthPasswordRoute,

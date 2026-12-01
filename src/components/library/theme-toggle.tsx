@@ -1,9 +1,11 @@
+import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { applyTheme, preferredTheme } from "@/lib/theme";
 
 export function ThemeToggle() {
+  const { t } = useLanguage();
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -23,9 +25,9 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "استخدام المظهر الفاتح" : "استخدام المظهر الداكن"}
+      aria-label={dark ? t("استخدام المظهر الفاتح") : t("استخدام المظهر الداكن")}
       aria-pressed={dark}
-      title={dark ? "المظهر الفاتح" : "المظهر الداكن"}
+      title={dark ? t("المظهر الفاتح") : t("المظهر الداكن")}
     >
       {dark ? <Sun /> : <Moon />}
     </Button>

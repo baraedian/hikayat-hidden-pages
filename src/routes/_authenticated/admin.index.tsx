@@ -1,3 +1,5 @@
+import { useLanguage, languages, languageNames } from "@/lib/i18n";
+import { editionsFor } from "@/lib/editions";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   component: Admin,
 });
 function Admin() {
+  const { t, locale } = useLanguage();
   const { data: stories } = useSuspenseQuery(adminQuery);
   const remove = useServerFn(deleteStory);
   const save = useServerFn(saveStory);
@@ -39,7 +42,7 @@ function Admin() {
       await save({
         data: {
           id,
-          title: "حكاية جديدة",
+          title: t("حكاية جديدة"),
           description: "",
           age_group: "9-11",
           mode: "chapters",
@@ -48,6 +51,19 @@ function Admin() {
           cover_path: "",
           cover_alt: "",
           units: [],
+          translations: languages.map((l) => ({
+            locale: l,
+            status: l === "ar" ? ("draft" as const) : ("absent" as const),
+            title: l === "ar" ? t("حكاية جديدة") : "",
+            description: "",
+            cover_path: "",
+            cover_alt: "",
+            audio_path: "",
+            video_path: "",
+            seo_title: "",
+            seo_description: "",
+            units: [],
+          })),
           published: false,
           is_sample: false,
         },
@@ -55,7 +71,7 @@ function Admin() {
       await queryClient.invalidateQueries({ queryKey: ["admin-stories"] });
       await navigate({ to: "/admin/edit/$id", params: { id } });
     } catch {
-      setError("تعذّر إنشاء المسودة. حاول مرة أخرى.");
+      setError(t("تعذّر إنشاء المسودة. حاول مرة أخرى."));
     } finally {
       setBusy(false);
     }
@@ -69,7 +85,7 @@ function Admin() {
       await queryClient.invalidateQueries({ queryKey: ["published-stories"] });
       setDeleting(null);
     } catch {
-      setError("تعذّر حذف القصة.");
+      setError(t("تعذّر حذف القصة."));
     } finally {
       setBusy(false);
     }
@@ -80,13 +96,16 @@ function Admin() {
       <main className="site-width pb-12">
         <div className="flex flex-wrap justify-between items-center gap-5 py-8">
           <div>
-            <p className="text-xs text-link mb-2">مساحة صانع الحكايات</p>
-            <h1 className="section-label">إدارة المكتبة</h1>
+            <p className="text-xs text-link mb-2">{t("مساحة صانع الحكايات")}</p>
+            <h1 className="section-label">{t("إدارة المكتبة")}</h1>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-3 flex-wrap">
+            <Button asChild variant="outline">
+              <Link to="/admin/settings">{t("الإعدادات")}</Link>
+            </Button>
             <Button onClick={create} disabled={busy}>
               <Plus />
-              حكاية جديدة
+              {t("حكاية جديدة")}
             </Button>
             <Button
               variant="outline"
@@ -98,13 +117,14 @@ function Admin() {
               }}
             >
               <LogOut />
-              خروج
+              {t("خروج")}
             </Button>
           </div>
         </div>
         <p className="notice mb-6">
-          المسودات والرسوم غير المنشورة خاصة بالإدارة. القصص التجريبية لا تُنشر قبل استبدالها
-          بالمخطوط النهائي.
+          {t(
+            "المسودات والرسوم غير المنشورة خاصة بالإدارة. القصص التجريبية لا تُنشر قبل استبدالها بالمخطوط النهائي.",
+          )}
         </p>
         {error && (
           <p role="alert" className="error-message">
@@ -116,31 +136,46 @@ function Admin() {
             <article key={s.id} className="admin-row">
               <div>
                 <h3>{s.title}</h3>
+                <div className="translation-status">
+                  {editionsFor(s).map((e) => (
+                    <span key={e.locale}>
+                      {languageNames[e.locale]} ·{" "}
+                      {t(
+                        e.status === "published"
+                          ? t("منشورة")
+                          : e.status === "draft"
+                            ? t("مسودة")
+                            : t("غير مترجمة"),
+                      )}
+                    </span>
+                  ))}
+                </div>
                 <p className="text-xs text-muted-foreground mt-2">
-                  {s.published ? "منشورة" : "مسودة خاصة"}
-                  {s.is_sample ? " · محتوى تجريبي" : ""} ·{" "}
-                  {s.mode === "chapters" ? "حكاية بفصول" : "قصة مصوّرة"} ·{" "}
-                  {s.units.length.toLocaleString("ar")} {s.mode === "chapters" ? "فصول" : "صفحات"}
+                  {s.published ? t("منشورة") : t("مسودة خاصة")}
+                  {s.is_sample ? t(" · محتوى تجريبي") : ""} ·{" "}
+                  {s.mode === "chapters" ? t("حكاية بفصول") : t("قصة مصوّرة")} ·{" "}
+                  {s.units.length.toLocaleString(locale)}{" "}
+                  {s.mode === "chapters" ? t("فصول") : t("صفحات")}
                 </p>
               </div>
               <div className="admin-actions">
                 <Button asChild variant="outline" size="sm">
                   <Link to="/admin/edit/$id" params={{ id: s.id }}>
                     <Pencil />
-                    تحرير
+                    {t("تحرير")}
                   </Link>
                 </Button>
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/admin/preview/$id" params={{ id: s.id }}>
                     <Eye />
-                    معاينة
+                    {t("معاينة")}
                   </Link>
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`حذف ${s.title}`}
-                  title="حذف القصة"
+                  aria-label={`${t("حذف")} ${s.title}`}
+                  title={t("حذف القصة")}
                   onClick={() => setDeleting(s.id)}
                 >
                   <Trash2 className="text-destructive" />
@@ -151,10 +186,10 @@ function Admin() {
         ) : (
           <section className="empty-library">
             <BookOpen />
-            <h2>لا توجد حكايات بعد</h2>
+            <h2>{t("لا توجد حكايات بعد")}</h2>
             <Button onClick={create} disabled={busy}>
               <Plus />
-              إضافة الحكاية الأولى
+              {t("إضافة الحكاية الأولى")}
             </Button>
           </section>
         )}
@@ -168,17 +203,20 @@ function Admin() {
       >
         <DialogContent dir="rtl">
           <DialogHeader>
-            <DialogTitle>حذف الحكاية نهائيًا؟</DialogTitle>
+            <DialogTitle>{t("حذف الحكاية نهائيًا؟")}</DialogTitle>
             <DialogDescription>
-              ستُحذف الحكاية وصفحاتها ورسومها. لا يمكن التراجع عن هذا الإجراء.
+              {t("ستُحذف الحكاية وصفحاتها ورسومها. لا يمكن التراجع عن هذا الإجراء.")}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-3">
+          <div className="flex gap-3 flex-wrap">
+            <Button asChild variant="outline">
+              <Link to="/admin/settings">{t("الإعدادات")}</Link>
+            </Button>
             <Button variant="destructive" disabled={busy} onClick={confirmDelete}>
-              حذف نهائي
+              {t("حذف نهائي")}
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => setDeleting(null)}>
-              إلغاء
+              {t("إلغاء")}
             </Button>
           </div>
         </DialogContent>

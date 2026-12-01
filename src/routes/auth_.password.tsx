@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/auth_/password")({
   component: Password,
 });
 function Password() {
+  const { t, locale } = useLanguage();
   const [valid, setValid] = useState(false);
   const [checked, setChecked] = useState(false);
   const [password, setPassword] = useState("");
@@ -26,13 +28,15 @@ function Password() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
-      setMessage("كلمتا المرور غير متطابقتين.");
+      setMessage(t("كلمتا المرور غير متطابقتين."));
       return;
     }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setMessage(
-      error ? "تعذّر تغيير كلمة المرور. افتح رابطًا جديدًا وحاول مرة أخرى." : "تم حفظ كلمة المرور.",
+      error
+        ? t("تعذّر تغيير كلمة المرور. افتح رابطًا جديدًا وحاول مرة أخرى.")
+        : t("تم حفظ كلمة المرور."),
     );
     setDone(!error);
     setBusy(false);
@@ -41,19 +45,19 @@ function Password() {
     <>
       <Header />
       <main className="auth-panel">
-        <h1>تعيين كلمة المرور</h1>
+        <h1>{t("تعيين كلمة المرور")}</h1>
         {!checked ? (
-          <p>جارٍ التحقق من الرابط…</p>
+          <p>{t("جارٍ التحقق من الرابط…")}</p>
         ) : !valid ? (
           <p className="notice">
-            الرابط غير صالح أو انتهت صلاحيته. اطلب رابط استعادة جديدًا من صفحة الدخول.
+            {t("الرابط غير صالح أو انتهت صلاحيته. اطلب رابط استعادة جديدًا من صفحة الدخول.")}
           </p>
         ) : done ? (
-          <p className="notice">تم حفظ كلمة المرور.</p>
+          <p className="notice">{t("تم حفظ كلمة المرور.")}</p>
         ) : (
           <form onSubmit={submit} className="space-y-5">
             <label className="form-field">
-              كلمة المرور الجديدة
+              {t("كلمة المرور الجديدة")}
               <input
                 type="password"
                 dir="ltr"
@@ -65,7 +69,7 @@ function Password() {
               />
             </label>
             <label className="form-field">
-              تأكيد كلمة المرور
+              {t("تأكيد كلمة المرور")}
               <input
                 type="password"
                 dir="ltr"
@@ -82,13 +86,13 @@ function Password() {
               </p>
             )}
             <Button type="submit" disabled={busy}>
-              {busy ? "جارٍ الحفظ…" : "حفظ كلمة المرور"}
+              {busy ? t("جارٍ الحفظ…") : t("حفظ كلمة المرور")}
             </Button>
           </form>
         )}
         <Button asChild variant="link" className="mt-5">
           <Link to={done ? "/admin" : "/auth"}>
-            {done ? "الذهاب إلى الإدارة" : "العودة إلى الدخول"}
+            {done ? t("الذهاب إلى الإدارة") : t("العودة إلى الدخول")}
           </Link>
         </Button>
       </main>

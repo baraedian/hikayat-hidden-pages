@@ -28,7 +28,9 @@ export function edgePalette(pixels: Uint8ClampedArray) {
   };
 }
 
-export function swipeStep(dx: number, dy: number): number {
+export function swipeStep(dx: number, dy: number, direction: "rtl" | "ltr" = "rtl"): number {
   // RTL: a leftward swipe follows the leftward Next arrow.
-  return Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? 1 : -1) : 0;
+  return Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5
+    ? (dx < 0 ? 1 : -1) * (direction === "rtl" ? 1 : -1)
+    : 0;
 }

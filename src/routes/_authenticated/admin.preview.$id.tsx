@@ -1,7 +1,8 @@
+import { PreviewLanguage } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { adminStoryQuery } from "@/lib/story-queries";
+import { previewQuery } from "@/lib/story-queries";
 import { metadata } from "@/lib/library";
 import { Header, Footer, LoadingState, Unavailable } from "@/components/library/shell";
 import { Reader } from "@/components/library/reader";
@@ -10,8 +11,12 @@ export const Route = createFileRoute("/_authenticated/admin/preview/$id")({
   validateSearch: z.object({
     view: z.enum(["details", "read"]).optional(),
     unit: z.string().optional(),
+    locale: z.enum(["ar", "fr", "en"]).default("ar"),
+    device: z.enum(["desktop", "mobile"]).default("desktop"),
   }),
-  loader: ({ params, context }) => context.queryClient.ensureQueryData(adminStoryQuery(params.id)),
+  loaderDeps: ({ search }) => ({ locale: search.locale }),
+  loader: ({ params, context, deps }) =>
+    context.queryClient.ensureQueryData(previewQuery(params.id, deps.locale)),
   head: () => ({
     ...metadata("معاينة خاصة", "معاينة القصة قبل نشرها."),
     meta: [
@@ -24,15 +29,21 @@ export const Route = createFileRoute("/_authenticated/admin/preview/$id")({
 });
 function Preview() {
   const { id } = Route.useParams();
-  const { view, unit } = Route.useSearch();
-  const { data } = useSuspenseQuery(adminStoryQuery(id));
+  const { view, unit, locale, device } = Route.useSearch();
+  const { data } = useSuspenseQuery(previewQuery(id, locale));
   if (!data) return <Unavailable />;
   return view === "read" ? (
-    <Reader story={data} requestedUnit={unit} preview />
+    <div className={`preview-${device}`} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <PreviewLanguage locale={locale}>
+        <Reader key={`${id}-${locale}`} story={data} requestedUnit={unit} preview />
+      </PreviewLanguage>
+    </div>
   ) : (
     <>
       <Header />
-      <StoryDetail story={data} preview />
+      <PreviewLanguage locale={locale}>
+        <StoryDetail story={data} preview />
+      </PreviewLanguage>
       <Footer />
     </>
   );

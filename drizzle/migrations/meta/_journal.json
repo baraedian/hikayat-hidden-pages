@@ -15,6 +15,13 @@
       "when": 1796078526779,
       "tag": "0001_restrict_role_rpc_and_publish_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796123575639,
+      "tag": "0002_linked_story_translations",
+      "breakpoints": true
     }
   ]
 }
