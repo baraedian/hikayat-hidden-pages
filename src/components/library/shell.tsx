@@ -2,21 +2,22 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/library";
 import { Button } from "@/components/ui/button";
-import { GeometricMark } from "./art";
+import { BrandLogo } from "./brand-logo";
+import { ThemeToggle } from "./theme-toggle";
 export function Header() {
   return (
     <header className="site-width site-header">
-      <Link to="/" className="brand">
-        <GeometricMark className="brand-mark" />
-        <span>{BRAND}</span>
+      <Link to="/" className="brand" aria-label={`${BRAND} — الصفحة الرئيسية`}>
+        <BrandLogo className="brand-logo" />
       </Link>
-      <nav className="header-nav flex items-center gap-8" aria-label="التنقل الرئيسي">
+      <nav className="header-nav flex items-center gap-6" aria-label="التنقل الرئيسي">
         <Link to="/" className="nav-link active">
           المكتبة
         </Link>
         <span className="header-caption text-xs text-muted-foreground">
-          حكايات صغيرة، آفاق واسعة
+          مغامرات صغيرة، آفاق واسعة
         </span>
+        <ThemeToggle />
       </nav>
     </header>
   );
@@ -37,7 +38,7 @@ export function Footer() {
 export function LoadingState() {
   return (
     <div role="status" className="empty-library">
-      <BookOpen className="size-8 animate-pulse text-primary" />
+      <BookOpen className="size-8 animate-pulse text-link" />
       <p>جارٍ تحميل الحكايات…</p>
     </div>
   );

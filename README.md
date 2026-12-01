@@ -1,6 +1,6 @@
-# حكايات إيدير — first working version
+# مغامرات إيدير — story library
 
-An Arabic, RTL story library with an invitation-only administrator CMS. The temporary brand is centralized in `src/lib/library.ts`. React 19 and TanStack Start run the application; Lovable Cloud stores story data, media, and administrator identities. No children need an account.
+An Arabic, RTL story library with an invitation-only administrator CMS. The final brand is centralized in `src/lib/library.ts`, using the owner-supplied trio artwork without alteration. React 19 and TanStack Start run the application; Lovable Cloud stores story data, media, and administrator identities. No children need an account.
 
 ## Implemented
 

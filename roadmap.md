@@ -1,3 +1,10 @@
+# Current work
+
+- [ ] Replace the temporary brand with مغامرات إيدير and the supplied trio artwork
+- [ ] Apply the red-led light/dark palette across public, reading, and admin views
+- [ ] Add the Idir face-and-fez favicon and verify desktop/mobile themes and reading progress
+- [ ] Keep the website unpublished and disclose any artwork limitations
+
 # First version
 
 - [x] Arabic public library, details, and reusable reader

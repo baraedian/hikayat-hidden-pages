@@ -21,7 +21,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { paragraphs, type Story } from "@/lib/library";
+import { BRAND, paragraphs, type Story } from "@/lib/library";
 import {
   initialPosition,
   readPosition,
@@ -30,6 +30,7 @@ import {
   type ReadingPosition,
 } from "@/lib/progress";
 import { GeometricMark } from "./art";
+import { applyTheme, preferredTheme } from "@/lib/theme";
 
 export function Reader({
   story,
@@ -52,6 +53,11 @@ export function Reader({
   const [storageError, setStorageError] = useState(false);
   const restoring = useRef(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const theme = preferredTheme();
+    setDark(theme === "dark");
+    applyTheme(theme);
+  }, []);
   const index = Math.max(
     0,
     story.units.findIndex((u) => u.id === position.unitId),
@@ -228,7 +234,11 @@ export function Reader({
               size="icon"
               aria-label={dark ? "القراءة النهارية" : "القراءة الليلية"}
               title={dark ? "القراءة النهارية" : "القراءة الليلية"}
-              onClick={() => setDark(!dark)}
+              onClick={() => {
+                const next = !dark;
+                setDark(next);
+                applyTheme(next ? "dark" : "light");
+              }}
             >
               {dark ? <Sun /> : <Moon />}
             </Button>
@@ -241,7 +251,7 @@ export function Reader({
             >
               {focus ? <Minimize /> : <Maximize />}
             </Button>
-            <span className="text-xs text-muted-foreground min-w-10 text-center" aria-live="polite">
+            <span className="reader-percentage text-xs min-w-10 text-center" aria-live="polite">
               {percentage.toLocaleString("ar")}٪
             </span>
           </div>
@@ -276,7 +286,7 @@ export function Reader({
               <div>
                 <GeometricMark className="mx-auto size-20" />
                 <p className="text-xs mt-3">
-                  {preview ? "مساحة الرسم · بانتظار الرسوم المعتمدة" : "حكايات إيدير"}
+                  {preview ? "مساحة الرسم · بانتظار الرسوم المعتمدة" : BRAND}
                 </p>
               </div>
             </div>

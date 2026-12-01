@@ -12,9 +12,12 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--primary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -23,33 +26,73 @@
   --color-destructive-foreground: var(--primary-foreground);
   --color-border: var(--border);
   --color-input: var(--border);
-  --color-ring: var(--primary);
-  --color-terracotta: var(--terracotta);
+  --color-ring: var(--link);
+  --color-link: var(--link);
+  --color-progress: var(--progress);
+  --color-soft-red: var(--soft-red);
+  --color-soft-green: var(--soft-green);
+  --color-terracotta: var(--ochre);
   --color-paper: var(--paper);
   --color-overlay: var(--overlay);
-  --color-gold: var(--gold);
+  --color-gold: var(--ochre);
+  --color-indigo: var(--indigo);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 8px;
 }
 :root {
-  --background: oklch(0.976 0.012 84);
-  --foreground: oklch(0.28 0.024 182);
-  --card: oklch(0.997 0.004 84);
-  --primary: oklch(0.405 0.071 185);
-  --primary-foreground: oklch(0.99 0.008 85);
-  --secondary: oklch(0.922 0.029 168);
-  --muted: oklch(0.95 0.013 83);
-  --muted-foreground: oklch(0.49 0.018 170);
-  --accent: oklch(0.941 0.027 174);
-  --destructive: oklch(0.49 0.17 28);
-  --border: oklch(0.88 0.018 84);
-  --terracotta: oklch(0.565 0.123 38);
-  --paper: oklch(0.932 0.046 81);
-  --gold: oklch(0.72 0.11 82);
-  --overlay: oklch(0.18 0.02 180 / 55%);
-  --shadow-book: 9px 14px 24px oklch(0.25 0.04 160 / 16%);
+  color-scheme: light;
+  --background: oklch(0.98235 0.01299 71.334);
+  --foreground: oklch(0.26217 0.00987 39.321);
+  --card: oklch(1 0 89.876);
+  --primary: oklch(0.48177 0.16163 21.768);
+  --primary-hover: oklch(0.41669 0.13957 20.885);
+  --primary-pressed: oklch(0.35893 0.11898 20.168);
+  --primary-foreground: oklch(1 0 89.876);
+  --secondary: oklch(0.47942 0.07797 161.08);
+  --secondary-hover: oklch(0.40548 0.06481 161.61);
+  --secondary-foreground: oklch(1 0 89.876);
+  --muted: oklch(0.94151 0.01857 17.488);
+  --muted-foreground: oklch(0.50667 0.01923 46.37);
+  --accent: oklch(0.95345 0.01162 153.669);
+  --destructive: oklch(0.48177 0.16163 21.768);
+  --border: oklch(0.89159 0.02148 56.102);
+  --link: var(--primary);
+  --progress: var(--secondary);
+  --soft-red: oklch(0.94151 0.01857 17.488);
+  --soft-green: oklch(0.95345 0.01162 153.669);
+  --ochre: oklch(0.70192 0.1124 80.64);
+  --indigo: oklch(0.44774 0.04757 255.471);
+  --paper: var(--soft-red);
+  --overlay: oklch(0.20372 0.00482 17.555 / 62%);
+  --shadow-book: 9px 14px 24px oklch(0.26217 0.00987 39.321 / 14%);
+}
+.dark,
+.reader[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.20372 0.00482 17.555);
+  --foreground: oklch(0.98235 0.01299 71.334);
+  --card: oklch(0.24919 0.00767 17.678);
+  --primary: oklch(0.48177 0.16163 21.768);
+  --primary-hover: oklch(0.41669 0.13957 20.885);
+  --primary-pressed: oklch(0.35893 0.11898 20.168);
+  --primary-foreground: oklch(1 0 89.876);
+  --secondary: oklch(0.47942 0.07797 161.08);
+  --secondary-hover: oklch(0.40548 0.06481 161.61);
+  --secondary-foreground: oklch(1 0 89.876);
+  --muted: oklch(0.24919 0.00767 17.678);
+  --muted-foreground: oklch(0.8137 0.02023 55.087);
+  --accent: oklch(0.24919 0.00767 17.678);
+  --destructive: oklch(0.75 0.1204 15.191);
+  --border: oklch(0.36727 0.01975 18.089);
+  --link: oklch(0.75 0.1204 15.191);
+  --progress: oklch(0.7763 0.079 157.908);
+  --soft-red: var(--card);
+  --soft-green: var(--card);
+  --paper: var(--card);
+  --overlay: oklch(0.1 0.00482 17.555 / 75%);
+  --shadow-book: 9px 14px 24px oklch(0.1 0.00482 17.555 / 35%);
 }
 @layer base {
   * {
@@ -76,7 +119,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--link);
     outline-offset: 4px;
   }
   input,
@@ -101,7 +144,8 @@
     overflow-wrap: anywhere;
   }
   ::selection {
-    background: var(--secondary);
+    background: var(--soft-green);
+    color: var(--foreground);
   }
 }
 .site-width {
@@ -109,7 +153,7 @@
   margin-inline: auto;
 }
 .site-header {
-  height: 100px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,36 +162,38 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-family: var(--font-story);
-  font-size: 29px;
-  font-weight: 700;
-  color: var(--primary);
+  flex-shrink: 0;
+  border-radius: 6px;
 }
-.brand-mark {
-  width: 45px;
-  height: 45px;
+.brand-logo {
+  display: block;
+  width: 144px;
+  height: 96px;
+  object-fit: contain;
 }
 .nav-link {
   font-size: 14px;
   color: var(--muted-foreground);
 }
+.nav-link:hover,
 .nav-link.active {
-  color: var(--primary);
-  border-bottom: 2px solid var(--primary);
-  padding-bottom: 12px;
+  color: var(--link);
+}
+.nav-link.active {
+  border-bottom: 2px solid var(--link);
+  padding-bottom: 8px;
 }
 .library-intro {
-  position: relative;
   overflow: hidden;
-  min-height: 400px;
-  background: var(--secondary);
+  background: var(--soft-green);
   border-block: 1px solid var(--border);
 }
 .intro-inner {
-  position: relative;
-  z-index: 1;
-  padding-block: 65px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  padding-block: 44px;
 }
 .intro-copy {
   max-width: 540px;
@@ -155,7 +201,7 @@
 .intro-copy h1 {
   font-family: var(--font-story);
   font-weight: 700;
-  font-size: 56px;
+  font-size: 52px;
   line-height: 1.4;
   margin: 12px 0 14px;
 }
@@ -165,20 +211,22 @@
   max-width: 430px;
   color: var(--muted-foreground);
 }
-.intro-art {
-  position: absolute;
-  width: 520px;
-  height: 370px;
-  left: max(5%, calc((100% - 1180px) / 2));
-  bottom: 5px;
-  color: var(--primary);
+.intro-logo {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  object-fit: contain;
+  justify-self: center;
+  filter: drop-shadow(0 14px 18px var(--border));
 }
 .intro-eyebrow {
-  color: var(--primary);
+  color: var(--link);
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
+  font-weight: 600;
 }
 .section-label {
   font-family: var(--font-story);
@@ -225,7 +273,7 @@
   height: 56px;
   display: grid;
   place-items: center;
-  color: var(--primary);
+  color: var(--link);
   margin-bottom: 4px;
 }
 .empty-library h3 {
@@ -263,7 +311,7 @@
   text-align: center;
   padding: 30px 24px;
   border: 1px solid var(--border);
-  color: var(--primary);
+  color: var(--link);
 }
 .neutral-cover::before {
   content: "";
@@ -300,7 +348,7 @@
   margin-top: 8px;
 }
 .age-tag {
-  color: var(--primary);
+  color: var(--link);
   font-size: 11px;
   display: flex;
   gap: 6px;
@@ -308,7 +356,7 @@
   margin-top: 10px;
 }
 .story-card a:hover h3 {
-  color: var(--terracotta);
+  color: var(--link);
 }
 .library-note {
   border-block: 1px solid var(--border);
@@ -318,7 +366,7 @@
   gap: 24px;
 }
 .library-note svg {
-  color: var(--terracotta);
+  color: var(--ochre);
   width: 36px;
   height: 36px;
   flex-shrink: 0;
@@ -375,17 +423,6 @@
   background: var(--background);
   color: var(--foreground);
 }
-.reader[data-theme="dark"] {
-  --background: oklch(0.23 0.013 174);
-  --foreground: oklch(0.91 0.011 85);
-  --muted-foreground: oklch(0.74 0.018 85);
-  --card: oklch(0.27 0.012 174);
-  --border: oklch(0.36 0.018 174);
-  --primary: oklch(0.77 0.07 167);
-  --primary-foreground: oklch(0.2 0.02 174);
-  --accent: oklch(0.32 0.023 170);
-  --paper: oklch(0.29 0.02 174);
-}
 .reader-header {
   position: sticky;
   top: 0;
@@ -421,10 +458,14 @@ progress::-webkit-progress-bar {
   background: var(--border);
 }
 progress::-webkit-progress-value {
-  background: var(--primary);
+  background: var(--progress);
 }
 progress::-moz-progress-bar {
-  background: var(--primary);
+  background: var(--progress);
+}
+.reader-percentage {
+  color: var(--progress);
+  font-weight: 700;
 }
 .reading-body {
   max-width: 740px;
@@ -476,7 +517,7 @@ progress::-moz-progress-bar {
   background: var(--paper);
   border-radius: 6px;
   margin-bottom: 30px;
-  color: var(--primary);
+  color: var(--link);
 }
 .reader-navigation {
   display: flex;
@@ -558,7 +599,7 @@ progress::-moz-progress-bar {
   flex-wrap: wrap;
 }
 .notice {
-  border-inline-start: 3px solid var(--terracotta);
+  border-inline-start: 3px solid var(--ochre);
   background: var(--muted);
   padding: 15px 20px;
   font-size: 13px;
@@ -570,16 +611,17 @@ progress::-moz-progress-bar {
   line-height: 1.8;
 }
 @media (max-width: 900px) {
-  .intro-art {
-    width: 380px;
-    left: -40px;
-    opacity: 0.8;
+  .header-caption {
+    display: none;
+  }
+  .intro-inner {
+    gap: 28px;
   }
   .intro-copy {
     max-width: 450px;
   }
   .intro-copy h1 {
-    font-size: 46px;
+    font-size: 42px;
   }
   .story-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -592,27 +634,36 @@ progress::-moz-progress-bar {
     max-width: 200px;
   }
 }
+@media (max-width: 800px) {
+  .intro-inner {
+    grid-template-columns: 1fr;
+    padding-block: 36px;
+    gap: 24px;
+  }
+  .intro-copy {
+    max-width: 580px;
+  }
+  .intro-logo {
+    width: min(380px, 92%);
+  }
+}
 @media (max-width: 640px) {
   .site-width {
     width: calc(100% - 40px);
   }
   .site-header {
-    height: 82px;
-    gap: 12px;
+    height: 80px;
+    gap: 10px;
   }
-  .brand {
-    font-size: 24px;
-    gap: 8px;
-  }
-  .brand-mark {
-    width: 35px;
-    height: 35px;
-  }
-  .header-caption {
-    display: none;
+  .brand-logo {
+    width: 102px;
+    height: 68px;
   }
   .header-nav {
-    gap: 12px;
+    gap: 8px;
+  }
+  .nav-link {
+    font-size: 13px;
   }
   .intro-copy h1 {
     font-size: 41px;
@@ -621,18 +672,11 @@ progress::-moz-progress-bar {
     font-size: 14px;
     max-width: 300px;
   }
-  .library-intro {
-    min-height: 515px;
-  }
   .intro-inner {
-    padding-block: 35px;
+    padding-block: 30px;
   }
-  .intro-art {
-    width: 300px;
-    height: 230px;
-    bottom: -10px;
-    left: calc(50% - 150px);
-    opacity: 1;
+  .intro-logo {
+    width: min(330px, 96%);
   }
   .library-toolbar {
     flex-direction: column;

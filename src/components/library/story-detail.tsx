@@ -49,7 +49,7 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
               </Button>
             )}
             {progress > 0 && (
-              <span className="text-sm text-muted-foreground self-center">
+              <span className="text-sm text-progress font-medium self-center">
                 {progress.toLocaleString("ar")}٪ من الحكاية
               </span>
             )}
@@ -73,7 +73,7 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
                       </span>
                       {u.title || `الصفحة ${(index + 1).toLocaleString("ar")}`}
                     </span>
-                    <ArrowLeft className="size-4 text-primary" />
+                    <ArrowLeft className="size-4 text-link" />
                   </Link>
                 ) : (
                   <Link key={u.id} to="/read/$id" params={{ id: story.id }} search={{ unit: u.id }}>
@@ -83,7 +83,7 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
                       </span>
                       {u.title || `الصفحة ${(index + 1).toLocaleString("ar")}`}
                     </span>
-                    <ArrowLeft className="size-4 text-primary" />
+                    <ArrowLeft className="size-4 text-link" />
                   </Link>
                 ),
               )}

@@ -3,12 +3,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Search, BookOpen, ArrowLeft, Sparkles, Bookmark, Feather } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { metadata, matchesStory } from "@/lib/library";
+import { BRAND, metadata, matchesStory } from "@/lib/library";
 import { libraryQuery } from "@/lib/story-queries";
 import { readPosition, readingProgress } from "@/lib/progress";
 import { Header, Footer, LoadingState } from "@/components/library/shell";
 import { StoryCard } from "@/components/library/story-card";
-import { LibraryArt, GeometricMark } from "@/components/library/art";
+import { GeometricMark } from "@/components/library/art";
+import { BrandLogo } from "@/components/library/brand-logo";
 export const Route = createFileRoute("/")({
   head: () =>
     metadata("المكتبة", "حكايات مغربية أصلية للأطفال، وقراءة عربية هادئة مع إيدير وأصدقائه."),
@@ -36,7 +37,6 @@ function Library() {
     <>
       <Header />
       <section className="library-intro">
-        <LibraryArt />
         <div className="site-width intro-inner">
           <div className="intro-copy">
             <span className="intro-eyebrow">
@@ -44,9 +44,9 @@ function Library() {
               من المغرب، إلى خيال صغير
             </span>
             <h1>
-              حكايات إيدير
+              لكل مغامرة
               <br />
-              <span className="text-primary">لكل حكاية بابٌ جديد</span>
+              <span className="text-link">بابٌ جديد</span>
             </h1>
             <p>
               حكايات تجمع إيدير وأبور وإيتري وتيفا في عالمٍ من الفضول والصداقة، حيث تبدأ المغامرة
@@ -70,13 +70,14 @@ function Library() {
               <ArrowLeft />
             </Button>
           </div>
+          <BrandLogo className="intro-logo" />
         </div>
       </section>
       <main className="site-width" id="library">
         {continuing.length > 0 && (
           <section className="py-8 border-b border-border">
             <h2 className="section-label flex items-center gap-3">
-              <Bookmark className="size-6 text-terracotta" />
+              <Bookmark className="size-6 text-progress" />
               تابع القراءة
             </h2>
             <div className="flex flex-wrap gap-6 mt-5">
@@ -156,7 +157,7 @@ function Library() {
             <p>
               {stories.length
                 ? "جرّب عنوانًا آخر أو اختر كل الحكايات."
-                : "نُحضّر لكم حكايات إيدير بعناية. ستجدون هنا القصص حين تصبح جاهزة للقراءة."}
+                : `نُحضّر لكم ${BRAND} بعناية. ستجدون هنا القصص حين تصبح جاهزة للقراءة.`}
             </p>
             {stories.length > 0 && (
               <Button

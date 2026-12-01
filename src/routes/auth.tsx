@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { metadata } from "@/lib/library";
 import { Header, Footer } from "@/components/library/shell";
 export const Route = createFileRoute("/auth")({
-  head: () => metadata("دخول الإدارة", "دخول آمن للمسؤولين عن مكتبة حكايات إيدير."),
+  head: () => metadata("دخول الإدارة", "دخول آمن للمسؤولين عن مكتبة مغامرات إيدير."),
   component: Auth,
 });
 function Auth() {
@@ -46,7 +46,7 @@ function Auth() {
     <>
       <Header />
       <main className="auth-panel">
-        <LockKeyhole className="size-7 text-primary mb-5" />
+        <LockKeyhole className="size-7 text-link mb-5" />
         <h1>{reset ? "استعادة كلمة المرور" : "أهلًا بصانع الحكايات"}</h1>
         <p className="text-sm text-muted-foreground leading-7 mb-7">
           {reset

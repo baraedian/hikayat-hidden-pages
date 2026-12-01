@@ -80,7 +80,7 @@ function Admin() {
       <main className="site-width pb-12">
         <div className="flex flex-wrap justify-between items-center gap-5 py-8">
           <div>
-            <p className="text-xs text-primary mb-2">مساحة صانع الحكايات</p>
+            <p className="text-xs text-link mb-2">مساحة صانع الحكايات</p>
             <h1 className="section-label">إدارة المكتبة</h1>
           </div>
           <div className="flex gap-3">

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const BRAND = "حكايات إيدير";
+export const BRAND = "مغامرات إيدير";
+export const BRAND_LOGO_ALT = "مغامرات إيدير — إيدير وإيتري وتيفا";
 export const unitSchema = z.object({
   id: z.string().min(1),
   title: z.string().default(""),

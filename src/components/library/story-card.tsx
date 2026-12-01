@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Layers } from "lucide-react";
-import type { Story } from "@/lib/library";
+import { BRAND, type Story } from "@/lib/library";
 import { GeometricMark } from "./art";
 export function Cover({ story }: { story: Story }) {
   return story.cover_url ? (
@@ -9,7 +9,7 @@ export function Cover({ story }: { story: Story }) {
     <div className="story-cover neutral-cover">
       <GeometricMark />
       <h3>{story.title}</h3>
-      <small>{story.is_sample ? "غلاف مؤقت · مسودة تجريبية" : "حكايات إيدير"}</small>
+      <small>{story.is_sample ? "غلاف مؤقت · مسودة تجريبية" : BRAND}</small>
     </div>
   );
 }
