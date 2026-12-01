@@ -19,32 +19,42 @@ export function Header() {
     </>
   );
   return (
-    <header className="site-width site-header" dir="ltr">
-      <nav className="header-side header-start" aria-label={t("التنقل الرئيسي")}>
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="menu-button" aria-label={t("فتح القائمة")}>
-              <Menu />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" dir="ltr">
-            <SheetTitle dir={dir}>{t("القائمة")}</SheetTitle>
-            <div className="mobile-menu-nav">
-              {links}
-              <LanguageSelector />
-            </div>
-          </SheetContent>
-        </Sheet>
+    <>
+      <header className="site-width site-header" dir="ltr">
+        <nav className="header-side header-start" aria-label={t("التنقل الرئيسي")}>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="menu-button"
+                aria-label={t("فتح القائمة")}
+              >
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" dir="ltr">
+              <SheetTitle dir={dir}>{t("القائمة")}</SheetTitle>
+              <div className="mobile-menu-nav">
+                {links}
+                <LanguageSelector />
+              </div>
+            </SheetContent>
+          </Sheet>
+          {links}
+        </nav>
+        <Link to="/$lang" params={{ lang: locale }} className="brand" aria-label={brands[locale]}>
+          <BrandLogo className="brand-logo" />
+        </Link>
+        <div className="header-side header-end">
+          <LanguageSelector />
+          <ThemeToggle />
+        </div>
+      </header>
+      <nav className="site-width mobile-site-nav" dir="ltr" aria-label={t("التنقل الرئيسي")}>
         {links}
       </nav>
-      <Link to="/$lang" params={{ lang: locale }} className="brand" aria-label={brands[locale]}>
-        <BrandLogo className="brand-logo" />
-      </Link>
-      <div className="header-side header-end">
-        <LanguageSelector />
-        <ThemeToggle />
-      </div>
-    </header>
+    </>
   );
 }
 export function Footer() {

@@ -47,3 +47,4 @@ use the editor.
 - Public site layout is physically identical in every language: structural wrappers (header, hero, library toolbar) use dir="ltr" and only text containers take the locale's dir; the reader keeps its own direction. Why: the owner wants header and hero positions not to swap between languages.
 - Header logos render as a stack of all locale logos with only the active one visible; keeps switching flash-free and preloads alternates.
 - Theme is applied by an inline head script before render and stored separately from language.
+- Library/Store site navigation uses fixed brand hex colours (#A62832 active, #6F625A muted, 1px underline) in light mode; on phones it moves to a centred row under the header. Why: must match the YouCan store header the owner links back from.

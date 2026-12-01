@@ -187,6 +187,21 @@
 .menu-button {
   display: none;
 }
+.mobile-site-nav {
+  display: none;
+}
+@media (max-width: 767px) {
+  .mobile-site-nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding-bottom: 10px;
+  }
+  .mobile-site-nav .nav-link {
+    min-width: 72px;
+    text-align: center;
+  }
+}
 .brand {
   display: flex;
   align-items: center;
@@ -1160,13 +1175,7 @@ html[dir="ltr"] .intro-copy button svg:last-child {
     height: 96px;
     gap: 12px;
   }
-  .header-start {
-    gap: 10px;
-  }
-  .header-start .nav-link {
-    min-width: 0;
-    font-size: 12px;
-  }
+  .header-start .nav-link,
   .header-end .lang-segment {
     display: none;
   }
