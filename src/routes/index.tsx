@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Search, BookOpen, ArrowLeft, Sparkles, Bookmark, Feather } from "lucide-react";
+import { Search, BookOpen, ArrowLeft, Sparkles, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BRAND, metadata, matchesStory } from "@/lib/library";
 import { libraryQuery } from "@/lib/story-queries";
@@ -20,8 +20,6 @@ export const Route = createFileRoute("/")({
 function Library() {
   const { data: stories } = useSuspenseQuery(libraryQuery);
   const [search, setSearch] = useState("");
-  const [age, setAge] = useState("all");
-  const [mode, setMode] = useState("all");
   const [saved, setSaved] = useState<Record<string, number>>({});
   useEffect(() => {
     const next: Record<string, number> = {};
@@ -31,7 +29,7 @@ function Library() {
     });
     setSaved(next);
   }, [stories]);
-  const filtered = stories.filter((s) => matchesStory(s, search, age, mode));
+  const filtered = stories.filter((s) => matchesStory(s, search, "all", "all"));
   const continuing = stories.filter((s) => saved[s.id] !== undefined && (saved[s.id] ?? 0) < 100);
   return (
     <>
@@ -108,37 +106,15 @@ function Library() {
           </label>
         </div>
         <div className="flex items-center justify-between flex-wrap gap-4 pt-6">
-          <div className="flex gap-2" role="group" aria-label="الفئة العمرية">
+          <div className="flex gap-2">
             <Button
               className="filter-button"
-              variant={age === "all" ? "default" : "ghost"}
-              onClick={() => setAge("all")}
-              aria-pressed={age === "all"}
+              variant="default"
+              onClick={() => setSearch("")}
             >
               كل الحكايات
             </Button>
-            <Button
-              className="filter-button"
-              variant={age === "9-11" ? "default" : "ghost"}
-              onClick={() => setAge("9-11")}
-              aria-pressed={age === "9-11"}
-            >
-              ٩–١١ سنة
-            </Button>
           </div>
-          <label className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span>نوع الحكاية</span>
-            <select
-              className="max-w-40 text-xs"
-              aria-label="نوع الحكاية"
-              value={mode}
-              onChange={(e) => setMode(e.target.value)}
-            >
-              <option value="all">جميع الأنواع</option>
-              <option value="chapters">حكايات بفصول</option>
-              <option value="illustrated">قصص مصوّرة</option>
-            </select>
-          </label>
         </div>
         {filtered.length > 0 ? (
           <div className="story-grid">
@@ -162,8 +138,6 @@ function Library() {
                 variant="link"
                 onClick={() => {
                   setSearch("");
-                  setAge("all");
-                  setMode("all");
                 }}
               >
                 عرض كل الحكايات
@@ -171,16 +145,6 @@ function Library() {
             )}
           </section>
         )}
-        <section className="library-note">
-          <Feather />
-          <div>
-            <h3>حكايات منّا… لأطفالنا</h3>
-            <p>
-              من دفء البيت إلى أسرار مكتبة الجد أزواو، حكايات أصلية تحتفي بالخيال والصداقة وجمال
-              الاكتشاف.
-            </p>
-          </div>
-        </section>
       </main>
       <Footer />
     </>
