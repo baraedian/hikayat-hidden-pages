@@ -8,7 +8,9 @@ export const isLocale = (v: string): v is Locale => languages.some((l) => l === 
 export const direction = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
 const dictionary: Record<string, [string, string]> = {
   "التنقل في الحكاية": ["Navigation dans l’histoire", "Story navigation"],
-  المكتبة: ["La bibliothèque", "Library"],
+  المكتبة: ["Bibliothèque", "Library"],
+  القائمة: ["Menu", "Menu"],
+  "فتح القائمة": ["Ouvrir le menu", "Open menu"],
   "إدارة المكتبة": ["Administration", "Library administration"],
   "العودة إلى المكتبة": ["Retour à la bibliothèque", "Back to library"],
   "التنقل الرئيسي": ["Navigation principale", "Main navigation"],
