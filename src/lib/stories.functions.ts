@@ -29,7 +29,8 @@ async function withMedia(
 ): Promise<Story[]> {
   return Promise.all(
     rows.map(async (row) => {
-      const story = storySchema.parse(row);
+      // Drafts in protected previews may still have an empty title; public rows are validated by the DB.
+      const story = storySchema.extend({ title: z.string() }).parse(row);
       async function image(path: string) {
         if (!path) return "";
         const { data } = await client.storage.from("story-media").createSignedUrl(path, 60);
