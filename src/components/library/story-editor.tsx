@@ -8,6 +8,8 @@ import { storySchema, type Story, type Edition, type Unit } from "@/lib/library"
 import { editionsFor, editionCanPublish } from "@/lib/editions";
 import { languages, languageNames, useLanguage, direction, type Locale } from "@/lib/i18n";
 import { saveStory } from "@/lib/stories.functions";
+import { isNarrationFile } from "@/lib/narration";
+import { NarrationPlayer } from "./narration-player";
 import { settingsQuery } from "@/lib/settings-query";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,6 +108,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
           ...u,
           title: a?.title ?? u.title,
           text: a?.text ?? u.text,
+          text_without_diacritics: a?.text_without_diacritics ?? "",
           image_alt: a?.image_alt ?? u.image_alt,
         };
       });
@@ -156,16 +159,16 @@ export function StoryEditor({ initial }: { initial: Story }) {
     if (!file) return;
     const allowed =
       kind === "audio"
-        ? ["audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav"]
+        ? ["audio/mpeg", "audio/mp3", ""]
         : kind === "video"
           ? ["video/mp4", "video/webm"]
           : ["image/png", "image/jpeg", "image/webp"];
     if (
-      !allowed.includes(file.type) ||
+      (kind === "audio" ? !isNarrationFile(file) : !allowed.includes(file.type)) ||
       file.size > (kind === "audio" || kind === "video" ? 100 : 10) * 1024 * 1024
     ) {
       setError(
-        `${t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة.")} (${kind === "audio" || kind === "video" ? "100" : "10"} MB)`,
+        kind === "audio" ? "يرجى اختيار ملف MP3 لا يتجاوز 100 MB. لم يُغيّر التسجيل السابق." : `${t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة.")} (${kind === "video" ? "100" : "10"} MB)`,
       );
       return;
     }
@@ -179,7 +182,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
       const path = `${story.id}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage
         .from("story-media")
-        .upload(path, file, { contentType: file.type });
+        .upload(path, file, { contentType: kind === "audio" ? "audio/mpeg" : file.type });
       if (error) throw error;
       if (kind === "shared" && id)
         patchStory({
@@ -187,9 +190,9 @@ export function StoryEditor({ initial }: { initial: Story }) {
         });
       else if (kind === "image" && id) patchUnit(id, { image_path: path });
       else patchEdition({ [`${kind}_path`]: path });
-      setMessage(t("تم رفع الصورة. احفظ الحكاية لربطها بالمحتوى."));
+      setMessage(kind === "audio" ? "تم رفع التسجيل. احفظ التغييرات لربطه بالقصة." : t("تم رفع الصورة. احفظ الحكاية لربطها بالمحتوى."));
     } catch {
-      setError(t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة."));
+      setError(kind === "audio" ? "تعذّر رفع التسجيل. لم يُغيّر التسجيل السابق." : t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة."));
     } finally {
       setBusy(false);
     }
@@ -388,7 +391,8 @@ export function StoryEditor({ initial }: { initial: Story }) {
                   </div>
                   <div className="space-y-4">
                     {field("عنوان الصفحة", u.title, (v) => patchUnit(u.id, { title: v }))}
-                    {field("النص", u.text, (v) => patchUnit(u.id, { text: v }), true)}
+                    {field(content === "ar" ? "النص بالتشكيل" : "النص", u.text, (v) => patchUnit(u.id, { text: v }), true)}
+                    {content === "ar" && field("النص بدون تشكيل", u.text_without_diacritics ?? "", (v) => patchUnit(u.id, { text_without_diacritics: v }), true)}
                     {story.mode === "illustrated" && (
                       <>
                         <label className="form-field">
@@ -439,14 +443,20 @@ export function StoryEditor({ initial }: { initial: Story }) {
             </Button>
           )}
           <label className="form-field">
-            {t("التسجيل الصوتي")}
+            {t("التسجيل الصوتي")} · MP3
             <input
               type="file"
-              accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav"
+              accept=".mp3,audio/mpeg"
               disabled={!editable}
-              onChange={(e) => upload(e.target.files?.[0], "audio")}
+              onChange={(e) => {
+                void upload(e.target.files?.[0], "audio");
+                e.target.value = "";
+              }}
             />
           </label>
+          {edition.audio_path && (
+            <NarrationPlayer key={edition.audio_path} path={edition.audio_path} />
+          )}
           {edition.audio_path && (
             <Button variant="ghost" onClick={() => patchEdition({ audio_path: "" })}>
               <Trash2 />

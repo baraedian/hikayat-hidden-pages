@@ -136,6 +136,7 @@ export const previewEdition = createServerFn({ method: "GET" })
                 ...u,
                 title: x?.title ?? "",
                 text: x?.text ?? "",
+                text_without_diacritics: x?.text_without_diacritics ?? "",
                 image_alt: x?.image_alt ?? "",
                 image_path: x?.image_path || u.image_path,
               };

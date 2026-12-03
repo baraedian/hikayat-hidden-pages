@@ -29,6 +29,13 @@
       "when": 1796129069539,
       "tag": "0003_scope_public_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796333873729,
+      "tag": "0004_project_manual_text_versions",
+      "breakpoints": true
     }
   ]
 }

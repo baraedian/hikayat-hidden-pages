@@ -6,6 +6,7 @@ import { GeometricMark } from "./art";
 
 export function IllustratedSpread({
   unit,
+  text,
   title,
   index,
   total,
@@ -17,6 +18,7 @@ export function IllustratedSpread({
 }: {
   locale: Locale;
   unit: Unit;
+  text?: string;
   title: string;
   index: number;
   total: number;
@@ -138,7 +140,7 @@ export function IllustratedSpread({
         </p>
         <h1>{unit.title || title}</h1>
         <div className={`story-text reader-font-${font}`}>
-          {paragraphs(unit.text).map((p, i) => (
+          {paragraphs(text ?? unit.text).map((p, i) => (
             <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
               {p}
             </p>

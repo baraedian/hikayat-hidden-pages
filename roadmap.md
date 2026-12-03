@@ -1,3 +1,10 @@
+# Narration and manually supplied diacritics
+
+- [ ] Save both Arabic text versions and retain legacy stories
+- [ ] MP3 upload, replacement, preview and removal
+- [ ] Remember text mode and keep narration uninterrupted during page turns
+- [ ] Verify persistent saves and playback on desktop and phone
+
 # Multilingual update
 
 - [x] Linked translations and independent publication with draft-safe public access

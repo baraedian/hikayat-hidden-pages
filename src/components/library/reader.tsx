@@ -29,6 +29,8 @@ import { initialPosition, readPosition, savePosition, type ReadingPosition } fro
 import { IllustratedSpread } from "./illustrated-spread";
 import { pageProgress } from "@/lib/reader-presentation";
 import { applyTheme, preferredTheme } from "@/lib/theme";
+import { pageText, preferredTextMode, rememberTextMode, type TextMode } from "@/lib/narration";
+import { NarrationPlayer } from "./narration-player";
 
 export function Reader({
   story,
@@ -54,6 +56,7 @@ export function Reader({
   const positionRef = useRef(position);
   const [ready, setReady] = useState(false);
   const [font, setFont] = useState(1);
+  const [textMode, setTextMode] = useState<TextMode>("with");
   const [dark, setDark] = useState(false);
   const [focus, setFocus] = useState(false);
   const [toc, setToc] = useState(false);
@@ -65,12 +68,14 @@ export function Reader({
     const theme = preferredTheme();
     setDark(theme === "dark");
     applyTheme(theme);
+    setTextMode(preferredTextMode());
   }, []);
   const index = Math.max(
     0,
     story.units.findIndex((u) => u.id === position.unitId),
   );
   const unit = story.units[index];
+  const version = unit ? pageText(unit, locale === "ar" ? textMode : "with") : null;
   const percentage = pageProgress(index, story.units.length);
   const persist = useCallback(
     (p: ReadingPosition) => {
@@ -193,7 +198,7 @@ export function Reader({
     persist({
       ...positionRef.current,
       completed: [...new Set([...positionRef.current.completed, unit.id])],
-      paragraph: Math.max(0, paragraphs(unit.text).length - 1),
+       paragraph: Math.max(0, paragraphs(version?.text ?? unit.text).length - 1),
       fraction: 1,
       updatedAt: Date.now(),
     });
@@ -305,11 +310,35 @@ export function Reader({
           {t("تعذّر حفظ موضع القراءة في هذا المتصفح. لن يُستعاد بعد إغلاق الصفحة.")}
         </p>
       )}
+      <div className="reader-listening">
+        {locale === "ar" && version && (
+          <div className="diacritics-toggle" role="group" aria-label="تشكيل النص" dir="rtl">
+            <Button variant={version.active === "with" ? "default" : "outline"}
+              aria-pressed={version.active === "with"} disabled={!version.hasWith}
+              onClick={() => {
+                restoring.current = true;
+                setTextMode("with");
+                rememberTextMode("with");
+                restore(positionRef.current);
+              }}>بِالتَّشْكِيلِ</Button>
+            <Button variant={version.active === "without" ? "default" : "outline"}
+              aria-pressed={version.active === "without"} disabled={!version.hasWithout}
+              onClick={() => {
+                restoring.current = true;
+                setTextMode("without");
+                rememberTextMode("without");
+                restore(positionRef.current);
+              }}>بِدُونِ تَشْكِيلٍ</Button>
+          </div>
+        )}
+        {story.audio_path && <NarrationPlayer key={`${story.id}-${story.audio_path}`} path={story.audio_path} />}
+      </div>
       {story.mode === "illustrated" ? (
         <div ref={bodyRef} className="illustrated-reader-area">
           <IllustratedSpread
             key={`${story.id}-${locale}-${unit.id}`}
             unit={unit}
+            text={version?.text ?? unit.text}
             title={story.title}
             index={index}
             total={story.units.length}
@@ -329,7 +358,7 @@ export function Reader({
           </p>
           <h1>{unit.title || story.title}</h1>
           <div className={`story-text reader-font-${font}`}>
-            {paragraphs(unit.text).map((p, i) => (
+             {paragraphs(version?.text ?? unit.text).map((p, i) => (
               <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
                 {p}
               </p>
@@ -338,18 +367,6 @@ export function Reader({
         </div>
       )}
       <div className="reading-media site-width">
-        {story.audio_url ? (
-          <audio
-            key={`${locale}-${story.audio_url}`}
-            controls
-            src={story.audio_url}
-            aria-label={t("التسجيل الصوتي")}
-          />
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            {t("التسجيل الصوتي غير متاح بهذه اللغة.")}
-          </p>
-        )}
         {story.video_url && (
           <video
             key={`${locale}-${story.video_url}`}

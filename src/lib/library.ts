@@ -6,6 +6,7 @@ export const unitSchema = z.object({
   id: z.string().min(1),
   title: z.string().default(""),
   text: z.string().default(""),
+  text_without_diacritics: z.string().optional(),
   image_path: z.string().default(""),
   image_alt: z.string().default(""),
 });
@@ -81,7 +82,7 @@ export function canPublish(story: StoryInput) {
       story.title.trim() &&
       story.description.trim() &&
       story.units.length &&
-      story.units.every((u) => u.text.trim()),
+       story.units.every((u) => u.text.trim() || u.text_without_diacritics?.trim()),
     ) &&
     (!story.cover_path || Boolean(story.cover_alt.trim())) &&
     (story.mode !== "illustrated" ||

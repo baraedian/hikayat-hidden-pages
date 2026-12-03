@@ -598,6 +598,64 @@ progress::-moz-progress-bar {
   font-family: var(--font-story);
   line-height: 2.15;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.reader-listening {
+  width: min(740px, 100%);
+  margin: 0 auto;
+  padding: 22px 24px 0;
+  display: grid;
+  gap: 18px;
+}
+.diacritics-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.diacritics-toggle button {
+  min-height: 48px;
+  height: auto;
+  padding-block: 8px;
+  font-size: 17px;
+  line-height: 2;
+}
+.narration-player {
+  min-width: 0;
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+}
+.narration-heading {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.narration-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.narration-controls button {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.narration-controls input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  accent-color: var(--primary);
+  padding: 0;
+  cursor: pointer;
+}
+.narration-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.editor-aside .narration-controls {
+  flex-wrap: wrap;
+}
+.form-field textarea {
+  line-height: 2.15;
 }
 .story-text p {
   margin-bottom: 1.3em;

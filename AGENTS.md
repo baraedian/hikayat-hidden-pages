@@ -33,6 +33,10 @@ use the editor.
 
 ## Application architecture
 
+- Store the manually supplied undiacritized text alongside legacy text in page JSON; never derive either version, and project both only from the selected edition to prevent draft leakage.
+- Keep a single narration player outside keyed pages; download through a fresh 60-second signed URL on Play into a disposable browser object URL so page turns, text switches, and later seeks cannot expire mid-story.
+- Remember Arabic text mode separately from reading progress and theme; text switches preserve the saved unit and paragraph anchor.
+
 - Store ordered story pages/chapters as validated JSON on each story; atomic saves keep ordering and publication consistent.
 - Route public reads through anonymous RLS-scoped server functions and administrator reads/writes through authenticated role checks; never use privileged clients for ordinary content access.
 - Keep all media in a private bucket; visitor access requires a published story reference, and signed display URLs expire after 60 seconds.
