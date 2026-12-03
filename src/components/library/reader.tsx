@@ -223,16 +223,22 @@ export function Reader({
   return (
     <main className="reader" data-theme={dark ? "dark" : "light"} data-focus={focus} dir={dir}>
       <header className="reader-header">
-        <div className="reader-toolbar">
-          <Button asChild variant="ghost">
-            <Link to={preview ? "/admin" : "/$lang"} params={{ lang: locale }}>
-              <ArrowRight />
-              <span className="text-xs">{preview ? t("الإدارة") : t("المكتبة")}</span>
-            </Link>
-          </Button>
-          <span className="reader-title text-sm font-medium">{story.title}</span>
-          <div className="reader-tools">
+        <div className="reader-topbar" dir="ltr">
+          <div className="reader-home">
+            <Button asChild variant="ghost">
+              <Link to={preview ? "/admin" : "/$lang"} params={{ lang: locale }}>
+                <ArrowRight />
+                <span className="text-xs">{preview ? t("الإدارة") : t("المكتبة")}</span>
+              </Link>
+            </Button>
+          </div>
+          <h1 className="reader-title" dir={dir}>{story.title || t("حكاية جديدة")}</h1>
+          <div className="reader-language">
             {!preview && <LanguageSelector unit={unit.id} />}
+          </div>
+        </div>
+        <div className="reader-toolbar">
+          <div className="reader-tools">
             <Button
               variant="ghost"
               size="icon"
@@ -310,29 +316,7 @@ export function Reader({
           {t("تعذّر حفظ موضع القراءة في هذا المتصفح. لن يُستعاد بعد إغلاق الصفحة.")}
         </p>
       )}
-      <div className="reader-listening">
-        {locale === "ar" && version && (
-          <div className="diacritics-toggle" role="group" aria-label="تشكيل النص" dir="rtl">
-            <Button variant={version.active === "with" ? "default" : "outline"}
-              aria-pressed={version.active === "with"} disabled={!version.hasWith}
-              onClick={() => {
-                restoring.current = true;
-                setTextMode("with");
-                rememberTextMode("with");
-                restore(positionRef.current);
-              }}>بِالتَّشْكِيلِ</Button>
-            <Button variant={version.active === "without" ? "default" : "outline"}
-              aria-pressed={version.active === "without"} disabled={!version.hasWithout}
-              onClick={() => {
-                restoring.current = true;
-                setTextMode("without");
-                rememberTextMode("without");
-                restore(positionRef.current);
-              }}>بِدُونِ تَشْكِيلٍ</Button>
-          </div>
-        )}
-        {story.audio_path && <NarrationPlayer key={`${story.id}-${story.audio_path}`} path={story.audio_path} />}
-      </div>
+
       {story.mode === "illustrated" ? (
         <div ref={bodyRef} className="illustrated-reader-area">
           <IllustratedSpread
@@ -356,7 +340,7 @@ export function Reader({
             {(index + 1).toLocaleString(locale)} {t("من")}{" "}
             {story.units.length.toLocaleString(locale)}
           </p>
-          <h1>{unit.title || story.title}</h1>
+          <h2>{unit.title || story.title}</h2>
           <div className={`story-text reader-font-${font}`}>
              {paragraphs(version?.text ?? unit.text).map((p, i) => (
               <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
@@ -376,23 +360,55 @@ export function Reader({
           />
         )}
       </div>
-      <nav className="reader-navigation" aria-label={t("التنقل في الحكاية")}>
-        <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-          <ArrowRight />
-          {t("السابق")}
-        </Button>
-        {index < story.units.length - 1 ? (
-          <Button onClick={() => go(index + 1, true)}>
-            {t("التالي")}
-            <ArrowLeft />
-          </Button>
-        ) : (
-          <Button onClick={complete} disabled={position.completed.includes(unit.id)}>
-            <Check />
-            {position.completed.includes(unit.id) ? t("اكتملت الحكاية") : t("إنهاء الحكاية")}
-          </Button>
+      <div className="reader-bottom">
+        {story.audio_path && (
+          <NarrationPlayer key={`${story.id}-${story.audio_path}`} path={story.audio_path} />
         )}
-      </nav>
+        <nav className="reader-navigation" aria-label={t("التنقل في الحكاية")}>
+          <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
+            <ArrowRight />
+            {t("السابق")}
+          </Button>
+          <div className="reader-navigation-center">
+            <span className="reader-page-counter" aria-live="polite">
+              {t(story.mode === "chapters" ? "الفصل" : "الصفحة")} {" "}
+              {(index + 1).toLocaleString(locale)} {t("من")} {" "}
+              {story.units.length.toLocaleString(locale)}
+            </span>
+            {locale === "ar" && version && (
+              <div className="diacritics-toggle" role="group" aria-label="تشكيل النص" dir="rtl">
+                <Button variant={version.active === "with" ? "default" : "outline"}
+                  aria-pressed={version.active === "with"} disabled={!version.hasWith}
+                  onClick={() => {
+                    restoring.current = true;
+                    setTextMode("with");
+                    rememberTextMode("with");
+                    restore(positionRef.current);
+                  }}>بِالتَّشْكِيلِ</Button>
+                <Button variant={version.active === "without" ? "default" : "outline"}
+                  aria-pressed={version.active === "without"} disabled={!version.hasWithout}
+                  onClick={() => {
+                    restoring.current = true;
+                    setTextMode("without");
+                    rememberTextMode("without");
+                    restore(positionRef.current);
+                  }}>بِدُونِ تَشْكِيلٍ</Button>
+              </div>
+            )}
+          </div>
+          {index < story.units.length - 1 ? (
+            <Button onClick={() => go(index + 1, true)}>
+              {t("التالي")}
+              <ArrowLeft />
+            </Button>
+          ) : (
+            <Button onClick={complete} disabled={position.completed.includes(unit.id)}>
+              <Check />
+              {position.completed.includes(unit.id) ? t("اكتملت الحكاية") : t("إنهاء الحكاية")}
+            </Button>
+          )}
+        </nav>
+      </div>
       <Dialog open={toc} onOpenChange={setToc}>
         <DialogContent dir="rtl">
           <DialogHeader>

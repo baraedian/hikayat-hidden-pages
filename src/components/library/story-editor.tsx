@@ -4,8 +4,8 @@ import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Save, Eye, Plus, ArrowUp, ArrowDown, Trash2, Send, Undo2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { storySchema, type Story, type Edition, type Unit } from "@/lib/library";
-import { editionsFor, editionCanPublish } from "@/lib/editions";
+import { storySchema, hasStoryContent, type Story, type Edition, type Unit } from "@/lib/library";
+import { editionsFor, editionCanPublish, editionStory } from "@/lib/editions";
 import { languages, languageNames, useLanguage, direction, type Locale } from "@/lib/i18n";
 import { saveStory } from "@/lib/stories.functions";
 import { isNarrationFile } from "@/lib/narration";
@@ -29,6 +29,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
   const save = useServerFn(saveStory);
   const query = useQueryClient();
   const router = useRouter();
@@ -40,6 +41,27 @@ export function StoryEditor({ initial }: { initial: Story }) {
   const edition = editions.find((e) => e.locale === content);
   if (!edition) return null;
   const editable = !busy;
+  const candidate = editionStory(story, edition);
+  const missingTitle = !edition.title.trim();
+  const missingContent = !hasStoryContent(candidate);
+  const publishLabel =
+    content === "ar"
+      ? "نشر النسخة العربية"
+      : `${t("نشر الحكاية")} · ${languageNames[content]}`;
+  function validationMessage() {
+    return missingTitle
+      ? t("أضف عنوان الحكاية لهذه اللغة قبل النشر.")
+      : t("أضف نصًا أو صورة أو تسجيلًا صوتيًا أو فيديو واحدًا على الأقل قبل النشر.");
+  }
+  function requestPublish() {
+    setShowValidation(true);
+    if (missingTitle || missingContent) {
+      setError(validationMessage());
+      return;
+    }
+    setError("");
+    setConfirm(true);
+  }
   function changed() {
     setDirty(true);
     setMessage("");
@@ -84,6 +106,11 @@ export function StoryEditor({ initial }: { initial: Story }) {
   }
   async function persist(status = edition?.status) {
     if (!edition) return false;
+    if (status === "published" && !editionCanPublish(story, edition)) {
+      setShowValidation(true);
+      setError(validationMessage());
+      return false;
+    }
     setBusy(true);
     setError("");
     try {
@@ -125,6 +152,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
       setStory((s) => ({ ...s, ...input }));
       setEditions(all);
       setDirty(false);
+      setShowValidation(false);
       setMessage(
         t(status === "published" ? "تم حفظ الحكاية ونشرها في المكتبة." : "تم حفظ المسودة الخاصة."),
       );
@@ -137,7 +165,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
       await query.invalidateQueries({ queryKey: ["story-languages", story.id] });
       return true;
     } catch {
-      setError(t("تعذّر الحفظ. تأكد من العنوان واكتمال النص قبل النشر."));
+      setError(t("تعذّر الحفظ. لم تُحفظ التغييرات؛ حاول مرة أخرى."));
       return false;
     } finally {
       setBusy(false);
@@ -244,7 +272,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
           </Button>
           <Button disabled={!editable} onClick={() => persist()}>
             <Save />
-            {t(busy ? "جارٍ الحفظ…" : "حفظ التغييرات")}
+            {t(busy ? "جارٍ الحفظ…" : "حفظ التغييرات")} · {languageNames[content]}
           </Button>
           {edition.status === "published" ? (
             <Button variant="outline" disabled={!editable} onClick={() => persist("draft")}>
@@ -254,16 +282,17 @@ export function StoryEditor({ initial }: { initial: Story }) {
           ) : (
             <Button
               variant="secondary"
-              disabled={!editable || !editionCanPublish(story, edition)}
-              onClick={() => setConfirm(true)}
+              disabled={!editable}
+              onClick={requestPublish}
             >
               <Send />
-              {t("نشر الحكاية")}
+              {publishLabel}
             </Button>
           )}
         </div>
       </div>
-      <div className="content-tabs" role="tablist" aria-label={t("لغة المحتوى")}>
+      <h2 className="content-tabs-label">{t("لغة محتوى القصة")}</h2>
+      <div className="content-tabs" role="tablist" aria-label={t("لغة محتوى القصة")}>
         {languages.map((l) => (
           <Button
             key={l}
@@ -296,7 +325,12 @@ export function StoryEditor({ initial }: { initial: Story }) {
       <div className="editor-layout">
         <div>
           <div className="form-grid">
-            {field("عنوان الحكاية", edition.title, (v) => patchEdition({ title: v }))}
+            <div>
+              {field("عنوان الحكاية", edition.title, (v) => patchEdition({ title: v }))}
+              {showValidation && missingTitle && (
+                <p className="error-message mt-2" role="alert">{validationMessage()}</p>
+              )}
+            </div>
             {field("وصف قصير", edition.description, (v) => patchEdition({ description: v }), true)}
             {field("عنوان البحث", edition.seo_title, (v) => patchEdition({ seo_title: v }))}
             {field(
@@ -307,6 +341,11 @@ export function StoryEditor({ initial }: { initial: Story }) {
             )}
           </div>
           <section className="editor-section">
+            {showValidation && missingContent && (
+              <p className="error-message mb-4" role="alert">
+                {t("أضف نصًا أو صورة أو تسجيلًا صوتيًا أو فيديو واحدًا على الأقل قبل النشر.")}
+              </p>
+            )}
             <div className="flex justify-between gap-4">
               <h2 className="section-label">
                 {t(story.mode === "chapters" ? "الفصول" : "الصفحات")}
@@ -517,7 +556,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
               checked={story.is_sample}
               onChange={(e) => patchStory({ is_sample: e.target.checked })}
             />
-            {t("محتوى تجريبي، غير جاهز للنشر")}
+            {t("محتوى تجريبي")}
           </label>
           <label className="form-field">
             {t("غلاف الحكاية")} · {t("المحتوى المشترك")}
@@ -561,7 +600,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("نشر الحكاية في المكتبة؟")}</DialogTitle>
+            <DialogTitle>{publishLabel}؟</DialogTitle>
             <DialogDescription>
               {t(
                 "سيصبح النص والرسوم متاحين للزوّار. تأكد من أن المخطوط والرسوم نهائيان، وأن لديك حق نشرهما.",
@@ -570,7 +609,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
           </DialogHeader>
           <Button disabled={busy} onClick={() => persist("published")}>
             <Send />
-            {t("تأكيد النشر")}
+            {publishLabel}
           </Button>
           <Button variant="outline" onClick={() => setConfirm(false)}>
             {t("إلغاء")}

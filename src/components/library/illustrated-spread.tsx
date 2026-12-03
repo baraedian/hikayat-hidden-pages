@@ -138,7 +138,7 @@ export function IllustratedSpread({
           {t("الصفحة")} {(index + 1).toLocaleString(locale)} {t("من")}{" "}
           {total.toLocaleString(locale)}
         </p>
-        <h1>{unit.title || title}</h1>
+        <h2>{unit.title || title}</h2>
         <div className={`story-text reader-font-${font}`}>
           {paragraphs(text ?? unit.text).map((p, i) => (
             <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">

@@ -75,19 +75,20 @@ export function matchesStory(
     (mode === "all" || story.mode === mode)
   );
 }
-export function canPublish(story: StoryInput) {
-  return (
-    !story.is_sample &&
-    Boolean(
-      story.title.trim() &&
-      story.description.trim() &&
-      story.units.length &&
-       story.units.every((u) => u.text.trim() || u.text_without_diacritics?.trim()),
-    ) &&
-    (!story.cover_path || Boolean(story.cover_alt.trim())) &&
-    (story.mode !== "illustrated" ||
-      story.units.every((u) => !u.image_path || Boolean(u.image_alt.trim())))
+export function hasStoryContent(
+  story: Pick<StoryInput, "units" | "cover_path" | "audio_path" | "video_path">,
+) {
+  return Boolean(
+    story.cover_path.trim() ||
+      story.audio_path?.trim() ||
+      story.video_path?.trim() ||
+      story.units.some(
+        (u) => u.text.trim() || u.text_without_diacritics?.trim() || u.image_path.trim(),
+      ),
   );
+}
+export function canPublish(story: StoryInput) {
+  return Boolean(story.title.trim()) && hasStoryContent(story);
 }
 export function metadata(title: string, description: string, locale: "ar" | "fr" | "en" = "ar") {
   return {

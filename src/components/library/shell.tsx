@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { BookOpen, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { ThemeToggle } from "./theme-toggle";
 import { LanguageSelector } from "./language-selector";
 export function Header() {
   const { locale, t, dir } = useLanguage();
+  const { pathname } = useLocation();
+  const admin = pathname.startsWith("/admin");
   const links = (
     <>
       <Link to="/$lang" params={{ lang: locale }} className="nav-link active" dir={dir}>
@@ -37,7 +39,7 @@ export function Header() {
               <SheetTitle dir={dir}>{t("القائمة")}</SheetTitle>
               <div className="mobile-menu-nav">
                 {links}
-                <LanguageSelector />
+                <LanguageSelector admin={admin} />
               </div>
             </SheetContent>
           </Sheet>
@@ -47,7 +49,7 @@ export function Header() {
           <BrandLogo className="brand-logo" />
         </Link>
         <div className="header-side header-end">
-          <LanguageSelector />
+          <LanguageSelector admin={admin} />
           <ThemeToggle />
         </div>
       </header>

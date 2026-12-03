@@ -144,11 +144,11 @@ const dictionary: Record<string, [string, string]> = {
   "مساحة صانع الحكايات": ["L’atelier des histoires", "Storymaker’s space"],
   "حكاية جديدة": ["Nouvelle histoire", "New story"],
   خروج: ["Déconnexion", "Sign out"],
-  "المسودات والرسوم غير المنشورة خاصة بالإدارة. القصص التجريبية لا تُنشر قبل استبدالها بالمخطوط النهائي.":
-    [
-      "Les brouillons et illustrations non publiés restent privés. Remplace le contenu provisoire avant publication.",
-      "Unpublished drafts and artwork stay private. Replace sample content before publishing.",
-    ],
+  "المسودات والرسوم غير المنشورة خاصة بالإدارة.": [
+    "Les brouillons et illustrations non publiés restent privés.",
+    "Unpublished drafts and artwork stay private.",
+  ],
+  "محتوى تجريبي": ["Contenu provisoire", "Sample content"],
   تحرير: ["Modifier", "Edit"],
   معاينة: ["Aperçu", "Preview"],
   "حذف القصة": ["Supprimer l’histoire", "Delete story"],
@@ -308,6 +308,19 @@ const dictionary: Record<string, [string, string]> = {
   ],
   "تم حفظ الإعدادات.": ["Paramètres enregistrés.", "Settings saved."],
   "تعذّر حفظ الإعدادات.": ["Impossible d’enregistrer les paramètres.", "Unable to save settings."],
+  "لغة محتوى القصة": ["Langue du contenu de l’histoire", "Story content language"],
+  "أضف عنوان الحكاية لهذه اللغة قبل النشر.": [
+    "Ajoute un titre dans cette langue avant de publier.",
+    "Add a story title in this language before publishing.",
+  ],
+  "أضف نصًا أو صورة أو تسجيلًا صوتيًا أو فيديو واحدًا على الأقل قبل النشر.": [
+    "Ajoute au moins un texte, une image, un enregistrement audio ou une vidéo avant de publier.",
+    "Add at least one text, image, audio recording or video before publishing.",
+  ],
+  "تعذّر الحفظ. لم تُحفظ التغييرات؛ حاول مرة أخرى.": [
+    "Enregistrement impossible. Les modifications n’ont pas été enregistrées ; réessaie.",
+    "Unable to save. Your changes were not saved; try again.",
+  ],
 };
 export function translate(source: string, locale: Locale): string {
   if (locale === "ar") return source;

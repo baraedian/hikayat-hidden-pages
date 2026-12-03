@@ -20,36 +20,27 @@ const story: StoryInput = {
   ],
 };
 describe("Story rules", () => {
-  it("does not allow unfinished sample stories to publish", () => {
-    expect(canPublish({ ...story, is_sample: true })).toBe(false);
-    expect(canPublish(story)).toBe(true);
+  it("requires a non-empty selected-language title", () => {
+    expect(canPublish({ ...story, title: "" })).toBe(false);
+    expect(canPublish({ ...story, title: "الساعة السحرية" })).toBe(true);
   });
-  it("does not allow empty chapter text to publish", () => {
+  it("requires at least one valid content item", () => {
+    expect(canPublish({ ...story, units: [] })).toBe(false);
+    expect(canPublish({ ...story, units: [], audio_path: "narration.mp3" })).toBe(true);
+  });
+  it("accepts image-only and video-only editions without optional descriptions", () => {
+    expect(canPublish({ ...story, description: "", units: [], cover_path: "cover.png" })).toBe(true);
+    expect(canPublish({ ...story, description: "", units: [], video_path: "story.mp4" })).toBe(true);
+  });
+  it("does not require complete pages, image alternative text, or both Arabic versions", () => {
     expect(
       canPublish({
         ...story,
-        units: [{ id: "empty", text: "", title: "", image_path: "", image_alt: "" }],
-      }),
-    ).toBe(false);
-  });
-  it("requires alternative text for uploaded covers before publication", () => {
-    expect(canPublish({ ...story, cover_path: "cover.png", cover_alt: "" })).toBe(false);
-    expect(canPublish({ ...story, cover_path: "cover.png", cover_alt: "غلاف هندسي" })).toBe(true);
-  });
-  it("requires alternative text for illustrated page images", () => {
-    expect(
-      canPublish({
-        ...story,
-        mode: "illustrated",
-        units: [{ id: "p", title: "", text: "نص", image_path: "page.png", image_alt: "" }],
-      }),
-    ).toBe(false);
-    expect(
-      canPublish({
-        ...story,
-        mode: "illustrated",
+        description: "",
+        is_sample: true,
         units: [
-          { id: "p", title: "", text: "نص", image_path: "page.png", image_alt: "كتاب مفتوح" },
+          { id: "a", title: "", text: "", text_without_diacritics: "نص بلا تشكيل", image_path: "", image_alt: "" },
+          { id: "b", title: "", text: "", image_path: "page.png", image_alt: "" },
         ],
       }),
     ).toBe(true);

@@ -36,6 +36,13 @@
       "when": 1796333873729,
       "tag": "0004_project_manual_text_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796335959243,
+      "tag": "0005_flexible_story_publication",
+      "breakpoints": true
     }
   ]
 }

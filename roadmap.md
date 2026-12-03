@@ -14,6 +14,12 @@
 
 # Current work
 
+- [x] Fit desktop reader and keep page controls visible without whole-page scrolling
+- [x] Move Arabic text controls into the bottom toolbar without interrupting narration
+- [x] Consolidate global language controls and label independent story translation tabs
+- [x] Relax publication to title plus one valid content item, with specific validation messages
+- [x] Verify desktop reader sizes, mobile reading, and independent language publication — 46 tests passed; 1366×768, 1440×900, 1920×1080 and 390×844 checked; temporary story and uploads removed
+
 - [x] Correct display progress independently of saved history in both readers
 - [x] Add desktop illustrated spreads, sampled phone backgrounds, and mirrored page turns with swipes
 - [x] Verify three distinct pages forward/backward on desktop and phone — temporary browser-only illustrations; saved drafts unchanged; 19 tests passed

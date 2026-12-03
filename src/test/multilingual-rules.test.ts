@@ -62,13 +62,13 @@ describe("Multilingual business rules", () => {
       false,
     );
   });
-  it("requires all shared page text and alt text before publication", () => {
+  it("allows one translated page without requiring every page or image description", () => {
     expect(
-      editionCanPublish(story, { ...fr, units: fr.units.filter((u) => u.id === "stable-b") }),
-    ).toBe(false);
+      editionCanPublish(story, { ...fr, description: "", units: fr.units.filter((u) => u.id === "stable-b") }),
+    ).toBe(true);
     expect(
       editionCanPublish(story, { ...fr, units: fr.units.map((u) => ({ ...u, image_alt: "" })) }),
-    ).toBe(false);
+    ).toBe(true);
   });
   it("shares artwork unless the language supplies its own override", () => {
     expect(editionStory(story, fr).units[0]?.image_path).toBe("shared.png");
