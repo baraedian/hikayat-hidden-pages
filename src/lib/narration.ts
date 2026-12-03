@@ -2,7 +2,7 @@ export type TextMode = "with" | "without";
 export const textModeKey = "idir:reading:diacritics";
 
 // The legacy text is the manually entered first version, never transformed.
-export function pageText(unit: { text: string; text_without_diacritics?: string }, mode: TextMode) {
+export function pageText(unit: { text: string; text_without_diacritics?: string | undefined }, mode: TextMode) {
   const withText = unit.text;
   const withoutText = unit.text_without_diacritics ?? "";
   const hasWith = Boolean(withText.trim());

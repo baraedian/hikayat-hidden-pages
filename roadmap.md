@@ -1,9 +1,9 @@
 # Narration and manually supplied diacritics
 
-- [ ] Save both Arabic text versions and retain legacy stories
-- [ ] MP3 upload, replacement, preview and removal
-- [ ] Remember text mode and keep narration uninterrupted during page turns
-- [ ] Verify persistent saves and playback on desktop and phone
+- [x] Save both Arabic text versions and retain legacy stories
+- [x] MP3 upload, replacement, preview and removal
+- [x] Remember text mode and keep narration uninterrupted during page turns
+- [x] Verify persistent saves and playback on desktop and phone — 46 tests passed; real administrator uploads and anonymous phone playback verified; temporary story and media removed
 
 # Multilingual update
 

@@ -203,6 +203,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
         {t(label)}
         {area ? (
           <textarea
+            aria-label={t(label)}
             dir={direction(content)}
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -210,6 +211,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
           />
         ) : (
           <input
+            aria-label={t(label)}
             dir={direction(content)}
             value={value}
             onChange={(e) => onChange(e.target.value)}
