@@ -75,7 +75,9 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
             <section className="chapter-list">
               <h2 className="section-label pt-6">
                 {story.mode === "chapters" ? t("فصول الحكاية") : t("صفحات الحكاية")}
+                <span className="chapter-count"> · {story.units.length.toLocaleString(locale)}</span>
               </h2>
+              <div className="chapter-scroll">
               {story.units.map((u, index) =>
                 preview ? (
                   <Link
@@ -109,6 +111,7 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
                   </Link>
                 ),
               )}
+              </div>
             </section>
           )}
         </div>

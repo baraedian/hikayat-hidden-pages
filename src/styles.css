@@ -534,6 +534,18 @@ img.story-cover,
   line-height: 2;
   margin-block: 18px;
 }
+.chapter-scroll {
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+}
+.chapter-count {
+  color: var(--muted-foreground);
+  font-size: 0.7em;
+  font-weight: 400;
+}
 .chapter-list {
   margin-block: 30px;
   border-top: 1px solid var(--border);
