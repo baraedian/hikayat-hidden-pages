@@ -420,6 +420,14 @@
   background: var(--paper);
   box-shadow: var(--shadow-book);
 }
+/* Crisper cover artwork: keep the browser's sharpest image resampling and
+   promote the cover to its own compositing layer so page turns don't soften it. */
+.book-cover img,
+img.story-cover,
+.story-cover img {
+  image-rendering: -webkit-optimize-contrast;
+  transform: translateZ(0);
+}
 .neutral-cover {
   position: relative;
   display: flex;
