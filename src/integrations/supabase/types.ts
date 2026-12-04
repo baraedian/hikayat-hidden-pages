@@ -342,6 +342,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      map_media_reference: { Args: { _path: string }; Returns: boolean }
       public_story_editions: {
         Args: { _id?: string; _locale: string }
         Returns: Json[]
