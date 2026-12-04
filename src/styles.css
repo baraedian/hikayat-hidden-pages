@@ -191,10 +191,8 @@
 }
 @media (min-width: 768px) {
   .site-header .brand { order: 2; }
-  html[dir="rtl"] .site-header .header-start { order: 3; justify-content: flex-end; }
-  html[dir="rtl"] .site-header .header-end { order: 1; justify-content: flex-start; }
-  html[dir="ltr"] .site-header .header-start { order: 1; justify-content: flex-start; }
-  html[dir="ltr"] .site-header .header-end { order: 3; justify-content: flex-end; }
+  .site-header .header-start { order: 3; justify-content: flex-end; }
+  .site-header .header-end { order: 1; justify-content: flex-start; }
 }
 .mobile-site-nav {
   display: none;

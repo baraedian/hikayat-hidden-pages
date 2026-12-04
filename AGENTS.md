@@ -52,3 +52,4 @@ use the editor.
 - Header logos render as a stack of all locale logos with only the active one visible; keeps switching flash-free and preloads alternates.
 - Theme is applied by an inline head script before render and stored separately from language.
 - Library/Store site navigation uses fixed brand hex colours (#A62832 active, #6F625A muted, 1px underline) in light mode; on phones it moves to a centred row under the header. Why: must match the YouCan store header the owner links back from.
+- Desktop header: language selector + theme toggle always upper-left, Library|Store always upper-right in every language. Why: owner wants fixed positions.
