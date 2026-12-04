@@ -91,9 +91,10 @@ export function Scene({
           {location.scene_image_display ? (
             <img className="scene-art" src={location.scene_image_display} alt={localized(location, "title", locale)} loading="lazy" />
           ) : (
-            <div className="artwork-placeholder"><span>{copy.soon[locale]}</span></div>
+            <div className="scene-art map-blank" aria-hidden />
           )}
         </div>
+        {!location.scene_image_display && <div className="placeholder-banner"><span>{copy.soon[locale]}</span></div>}
         {!reduced && <div className="golden-dust" aria-hidden>{Array.from({ length: 9 }, (_, i) => <span key={i} style={{ "--i": i } as CSSProperties} />)}</div>}
         {location.hotspots.map((hotspot) => {
           const discovered = progress[location.id]?.found.includes(hotspot.id) ?? false;

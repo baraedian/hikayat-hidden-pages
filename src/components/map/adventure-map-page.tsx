@@ -99,16 +99,26 @@ const mobilePinSlots = [
   { x: 16, y: 10 }, { x: 36, y: 52 }, { x: 16, y: 76 },
 ];
 
-function journeyPath(locations: MapLocation[]) {
-  const points = locations.filter((l) => l.status === "active").sort((a, b) => a.order_index - b.order_index);
-  if (points.length < 2) return "";
-  return points.slice(1).reduce((path, point, index) => {
-    const previous = points[index];
-    if (!previous) return path;
-    const x = (previous.x_percent + point.x_percent) / 2;
-    const y = (previous.y_percent + point.y_percent) / 2 - 3;
-    return `${path} Q ${x} ${y} ${point.x_percent} ${point.y_percent}`;
-  }, `M ${points[0]?.x_percent ?? 0} ${points[0]?.y_percent ?? 0}`);
+/** Smooth Catmull-Rom curve through every active stop, in order_index order, in 0–100 coordinates. */
+export function journeyPath(locations: MapLocation[]) {
+  const p = locations.filter((l) => l.status === "active").sort((a, b) => a.order_index - b.order_index).map((l) => ({ x: l.x_percent, y: l.y_percent }));
+  if (p.length < 2) return "";
+  let d = `M ${p[0]!.x} ${p[0]!.y}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] ?? p[i]!, p1 = p[i]!, p2 = p[i + 1]!, p3 = p[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)} ${c2.x.toFixed(2)} ${c2.y.toFixed(2)} ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+/** Label chip sits above its pin unless that would leave the frame. */
+function labelSide(x: number, y: number): "top" | "bottom" | "left" | "right" {
+  if (y < 18) return x > 80 ? "left" : x < 20 ? "right" : "bottom";
+  if (x < 12) return "right";
+  if (x > 88) return "left";
+  return "top";
 }
 
 export function AdventureMapPage() {
@@ -187,23 +197,24 @@ export function AdventureMapPage() {
           </div>
         </div>
 
-        <div className="map-layout">
+        <div className="map-layout" data-selected={!!selected}>
           <div className="map-frame">
             <div className="map-canvas" dir="ltr">
               <div className="map-zoom-layer" style={{ transformOrigin: selected ? `${selected.x_percent}% ${selected.y_percent}%` : "50% 50%", transform: selected ? "scale(1.6)" : "scale(1)", "--pin-scale": selected ? 0.625 : 1 } as CSSProperties}>
-                {data.settings.map_image_display ? <img className="map-artwork" src={data.settings.map_image_display} alt={ui.title[locale]} /> : <div className="artwork-placeholder map-placeholder"><Compass aria-hidden /><span>{ui.mapSoon[locale]}</span></div>}
-                {data.settings.show_travel_path && <svg className="travel-path" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden><path d={journeyPath(active)} vectorEffect="non-scaling-stroke" /></svg>}
+                {data.settings.map_image_display ? <img className="map-artwork" src={data.settings.map_image_display} alt={ui.title[locale]} /> : <div className="map-artwork map-blank" aria-hidden />}
+                {data.settings.show_travel_path && <svg className="travel-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d={journeyPath(active)} vectorEffect="non-scaling-stroke" /></svg>}
                 {data.locations.map((location, index) => {
                   const isActive = location.status === "active";
                   const mobile = mobilePinSlots[index] ?? { x: location.x_percent, y: location.y_percent };
                   return <span key={location.id} className="map-pin-anchor" style={{ left: `${location.x_percent}%`, top: `${location.y_percent}%`, "--anchor-x": location.x_percent, "--anchor-y": location.y_percent, "--mobile-x": mobile.x, "--mobile-y": mobile.y } as CSSProperties}>
                     <button type="button" className="map-pin" data-soon={!isActive} data-done={!!passport[location.id]} data-active={selectedId === location.id} data-next={next?.id === location.id} disabled={!isActive} onClick={() => open(location)} aria-label={`${localized(location, "title", locale)}${!isActive ? ` · ${ui.soon[locale]}` : ""}`}>
                       <span className="pin-number">{isActive ? active.findIndex((l) => l.id === location.id) + 1 : <LockKeyhole />}</span>
-                      <span className="pin-label">{localized(location, "title", locale)}{!isActive && ` · ${ui.soon[locale]}`}</span>
                     </button>
+                    <span className="pin-label" data-side={labelSide(location.x_percent, location.y_percent)} data-active={selectedId === location.id} aria-hidden>{localized(location, "title", locale)}{!isActive && ` · ${ui.soon[locale]}`}</span>
                   </span>;
                 })}
               </div>
+              {!data.settings.map_image_display && <div className="placeholder-banner"><Compass aria-hidden /><span>{ui.mapSoon[locale]}</span></div>}
               <Compass className="map-compass-icon" aria-hidden />
               {selected && <button type="button" className="map-reset" onClick={() => setSelectedId(null)}><RotateCcw />{ui.reset[locale]}</button>}
             </div>
@@ -215,7 +226,7 @@ export function AdventureMapPage() {
             {tab === "see" && <div><p className="map-hint">{ui.tapHot[locale]}</p><Scene key={selected.id} location={selected} locale={locale} progress={progress} onDiscover={(id) => discover(selected.id, id)} onComplete={() => sound.play("chime")} onSound={() => sound.play("tick")} /></div>}
             {tab === "quiz" && <div className="quiz"><p className="quiz-question">{localized(selected, "quiz_question", locale)}</p><div className="quiz-options">{selected.quiz_options.map((option) => <button key={option.id} type="button" className="quiz-option" data-state={answer?.id === option.id ? (answer.ok ? "right" : "wrong") : undefined} onClick={() => choose(selected, option.id, option.is_correct)}>{option[`text_${locale}`] || option.text_ar}{answer?.id === option.id && answer.ok && <Check />}</button>)}</div>{answer && <p className="quiz-feedback" role="status" data-ok={answer.ok}>{answer.ok ? ui.right[locale] : ui.wrong[locale]}</p>}{burst > 0 && answer?.ok && !reduced && <div className="confetti" key={burst} aria-hidden>{Array.from({ length: 24 }, (_, i) => <span key={i} style={{ "--i": i } as CSSProperties}><Star /></span>)}</div>}</div>}
             {tab === "seal" && <div className="seal-tab"><Seal location={selected} locale={locale} date={passport[selected.id]} bonus={progress[selected.id]?.bonus} />{passport[selected.id] ? <p>{ui.earned[locale]} {fmt(passport[selected.id] ?? "", locale)}</p> : <p className="passport-hint"><LockKeyhole />{ui.locked[locale]}</p>}{selected.story_id && <Link to="/$lang/stories/$id" params={{ lang: locale, id: selected.story_id }} className="map-read"><BookOpen />{ui.read[locale]}</Link>}</div>}
-          </section> : <aside className="mission-empty"><Compass /><p>{ui.pick[locale]}</p></aside>}
+          </section> : null}
         </div>
 
         <nav className="journey-strip" aria-label={ui.journey[locale]}>
