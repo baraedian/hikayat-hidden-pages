@@ -55,3 +55,4 @@ use the editor.
 - Theme is applied by an inline head script before render and stored separately from language.
 - Library/Store site navigation uses fixed brand hex colours (#A62832 active, #6F625A muted, 1px underline) in light mode; on phones it moves to a centred row under the header. Why: must match the YouCan store header the owner links back from.
 - Desktop header: language selector + theme toggle always upper-left, Library|Store always upper-right in every language. Why: owner wants fixed positions.
+- Adventure map places, quizzes and stamps live in src/lib/adventure-map.ts as trilingual data; passport stamps persist only in browser localStorage (no accounts). Why: new stories/cities are added by editing data, and children's data never leaves the device.

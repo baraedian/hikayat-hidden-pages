@@ -35,7 +35,15 @@ export function LanguageSelector({ unit, admin = false }: { unit?: string; admin
         <Link
           key={l}
           className="lang-option"
-          to={read ? "/$lang/read/$id" : parts.includes("stories") ? "/$lang/stories/$id" : "/$lang"}
+          to={
+            read
+              ? "/$lang/read/$id"
+              : parts.includes("stories")
+                ? "/$lang/stories/$id"
+                : parts[2] === "map"
+                  ? "/$lang/map"
+                  : "/$lang"
+          }
           params={{ lang: l, id }}
           search={read ? { ...(unit ? { unit } : {}), switched: true } : {}}
           resetScroll={false}

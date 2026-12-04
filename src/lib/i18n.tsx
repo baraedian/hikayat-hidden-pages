@@ -9,6 +9,7 @@ export const direction = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
 const dictionary: Record<string, [string, string]> = {
   "التنقل في الحكاية": ["Navigation dans l’histoire", "Story navigation"],
   المكتبة: ["Bibliothèque", "Library"],
+  "خريطة المغامرات": ["Carte d’aventure", "Adventure Map"],
   القائمة: ["Menu", "Menu"],
   "فتح القائمة": ["Ouvrir le menu", "Open menu"],
   "إدارة المكتبة": ["Administration", "Library administration"],

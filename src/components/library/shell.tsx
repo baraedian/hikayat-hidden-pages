@@ -12,8 +12,24 @@ export function Header() {
   const admin = pathname.startsWith("/admin");
   const links = (
     <>
-      <Link to="/$lang" params={{ lang: locale }} className="nav-link active" dir={dir}>
+      <Link
+        to="/$lang"
+        params={{ lang: locale }}
+        className="nav-link"
+        activeOptions={{ exact: true }}
+        activeProps={{ className: "active" }}
+        dir={dir}
+      >
         {t("المكتبة")}
+      </Link>
+      <Link
+        to="/$lang/map"
+        params={{ lang: locale }}
+        className="nav-link"
+        activeProps={{ className: "active" }}
+        dir={dir}
+      >
+        {t("خريطة المغامرات")}
       </Link>
       <a href="https://shop.idir.world" className="nav-link" dir={dir}>
         {t("المتجر")}

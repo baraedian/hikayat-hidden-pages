@@ -14,6 +14,7 @@ import { Route as LangRouteRouteImport } from './routes/$lang/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LangIndexRouteImport } from './routes/$lang/index'
+import { Route as LangMapRouteImport } from './routes/$lang/map'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthPasswordRouteImport } from './routes/auth_.password'
 import { Route as ReadIdRouteImport } from './routes/read.$id'
@@ -47,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
 const LangIndexRoute = LangIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => LangRouteRoute,
+} as any)
+const LangMapRoute = LangMapRouteImport.update({
+  id: '/map',
+  path: '/map',
   getParentRoute: () => LangRouteRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$lang': typeof LangRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/$lang/map': typeof LangMapRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/auth/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/$lang/map': typeof LangMapRoute
   '/auth/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/$lang': typeof LangRouteRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/$lang/map': typeof LangMapRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/auth_/password': typeof AuthPasswordRoute
   '/read/$id': typeof ReadIdRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/auth'
+    | '/$lang/map'
     | '/admin'
     | '/auth/password'
     | '/read/$id'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/$lang/map'
     | '/auth/password'
     | '/read/$id'
     | '/stories/$id'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/$lang'
     | '/_authenticated'
     | '/auth'
+    | '/$lang/map'
     | '/_authenticated/admin'
     | '/auth_/password'
     | '/read/$id'
@@ -246,6 +258,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$lang/'
       preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRouteRoute
+    }
+    '/$lang/map': {
+      id: '/$lang/map'
+      path: '/map'
+      fullPath: '/$lang/map'
+      preLoaderRoute: typeof LangMapRouteImport
       parentRoute: typeof LangRouteRoute
     }
     '/_authenticated/admin': {
@@ -322,12 +341,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface LangRouteRouteChildren {
+  LangMapRoute: typeof LangMapRoute
   LangIndexRoute: typeof LangIndexRoute
   LangReadIdRoute: typeof LangReadIdRoute
   LangStoriesIdRoute: typeof LangStoriesIdRoute
 }
 
 const LangRouteRouteChildren: LangRouteRouteChildren = {
+  LangMapRoute: LangMapRoute,
   LangIndexRoute: LangIndexRoute,
   LangReadIdRoute: LangReadIdRoute,
   LangStoriesIdRoute: LangStoriesIdRoute,
