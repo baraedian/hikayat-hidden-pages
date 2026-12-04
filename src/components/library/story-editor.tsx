@@ -210,7 +210,10 @@ export function StoryEditor({ initial }: { initial: Story }) {
       const path = `${story.id}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage
         .from("story-media")
-        .upload(path, file, { contentType: kind === "audio" ? "audio/mpeg" : file.type });
+        .upload(path, file, {
+          contentType: kind === "audio" ? "audio/mpeg" : file.type,
+          ...(kind === "cover" ? { cacheControl: "0" } : {}),
+        });
       if (error) throw error;
       if (kind === "shared" && id)
         patchStory({
@@ -569,10 +572,11 @@ export function StoryEditor({ initial }: { initial: Story }) {
                 if (!file) return;
                 setBusy(true);
                 try {
-                  const path = `${story.id}/${crypto.randomUUID()}.png`;
+                  const ext = file.type === "image/webp" ? "webp" : file.type === "image/jpeg" ? "jpg" : "png";
+                  const path = `${story.id}/${crypto.randomUUID()}.${ext}`;
                   const { error } = await supabase.storage
                     .from("story-media")
-                    .upload(path, file, { contentType: file.type });
+                    .upload(path, file, { contentType: file.type, cacheControl: "0" });
                   if (error) throw error;
                   patchStory({ cover_path: path });
                 } catch {

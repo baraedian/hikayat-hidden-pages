@@ -420,7 +420,7 @@
   padding-block: 32px;
 }
 .story-cover {
-  aspect-ratio: 3/4;
+  aspect-ratio: 3 / 4;
   width: 100%;
   object-fit: cover;
   border-radius: 6px;
@@ -428,23 +428,19 @@
   background: var(--paper);
   box-shadow: var(--shadow-book);
 }
-/* High-DPI crisp cover rendering: keep the browser's sharpest image resampling,
-   promote the cover to its own compositing layer so page turns don't soften it,
-   and hide the backface so no resampled copy is ever composited. */
+/* Original artwork in a stable frame: no intrinsic image ratio, baseline gap,
+   color wash, or visual effects on the pixels. No CSS can add source detail. */
 .book-cover img,
 img.story-cover,
 .story-cover img {
+  display: block;
   image-rendering: -webkit-optimize-contrast;
   backface-visibility: hidden;
   transform: translateZ(0);
+  opacity: 1;
   filter: none;
-}
-/* The cover box is always exactly 3:4 and the artwork fills it by cropping
-   (object-fit: cover), never by stretching. */
-.story-cover,
-.book-cover {
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  backdrop-filter: none;
+  mix-blend-mode: normal;
 }
 .story-cover img,
 .book-cover img {

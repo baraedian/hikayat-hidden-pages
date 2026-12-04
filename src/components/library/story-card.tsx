@@ -1,12 +1,19 @@
 import { useLanguage, brands } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Layers } from "lucide-react";
-import { BRAND, type Story } from "@/lib/library";
+import { type Story } from "@/lib/library";
 import { GeometricMark } from "./art";
 export function Cover({ story }: { story: Story }) {
   const { locale, t } = useLanguage();
   return story.cover_url ? (
-    <img className="story-cover" src={story.cover_url} alt={story.cover_alt || story.title} />
+    <div className="story-cover book-cover aspect-[3/4]">
+      <img
+        className="story-cover-image size-full object-cover"
+        src={story.cover_url}
+        alt={story.cover_alt || story.title}
+        decoding="async"
+      />
+    </div>
   ) : (
     <div className="story-cover neutral-cover">
       <GeometricMark />

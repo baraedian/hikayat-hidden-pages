@@ -33,6 +33,8 @@ use the editor.
 
 ## Application architecture
 
+- Render covers from untouched original private storage objects in a separate 3:4 frame; use unique upload paths, zero cover upload cache TTL, and fresh signed-URL cache revisions. Why: avoid lossy derivatives, intrinsic-ratio distortion, and stale replacement artwork without changing media access rules.
+
 - Store the manually supplied undiacritized text alongside legacy text in page JSON; never derive either version, and project both only from the selected edition to prevent draft leakage.
 - Keep a single narration player outside keyed pages; download through a fresh 60-second signed URL on Play into a disposable browser object URL so page turns, text switches, and later seeks cannot expire mid-story.
 - Remember Arabic text mode separately from reading progress and theme; text switches preserve the saved unit and paragraph anchor.

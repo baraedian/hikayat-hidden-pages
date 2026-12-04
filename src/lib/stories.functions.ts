@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { storySchema, editionSchema, type Story } from "./library";
+import { freshCoverUrl } from "./cover-media";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -41,9 +42,12 @@ async function withMedia(
           ? data.signedUrl.replace(serverOrigin, browserOrigin)
           : data.signedUrl;
       }
+      // Request the original object, never the image-transform endpoint. A fresh
+      // cache key also protects existing covers uploaded with longer cache TTLs.
+      const coverUrl = await image(story.cover_path);
       return {
         ...story,
-        cover_url: await image(story.cover_path),
+        cover_url: coverUrl ? freshCoverUrl(coverUrl, crypto.randomUUID()) : "",
         audio_url: await image(story.audio_path ?? ""),
         video_url: await image(story.video_path ?? ""),
         units: await Promise.all(

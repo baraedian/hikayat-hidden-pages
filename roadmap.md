@@ -14,6 +14,10 @@
 
 # Current work
 
+- [x] Inspect stored cover resolution, full-resolution loading, and image-only styling
+- [x] Isolate cover framing and original brightness; bypass stale cover caches without image transforms
+- [x] Verify real library covers at 1280/853/390/375 widths and 1×/2×/3× density; unchanged original bytes, fresh cache keys, story navigation, and 48 regression tests passed
+
 - [x] Fit desktop reader and keep page controls visible without whole-page scrolling
 - [x] Move Arabic text controls into the bottom toolbar without interrupting narration
 - [x] Consolidate global language controls and label independent story translation tabs
