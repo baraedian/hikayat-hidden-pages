@@ -4,7 +4,7 @@ import english from "@/assets/idir-english-logo.png.asset.json";
 import { brands, languages, useLanguage } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/settings-query";
-const source = { ar: arabic.url, fr: french.url, en: english.url };
+const source = { ar: "/arabic-logo.png", fr: french.url, en: english.url };
 // All three logos stay mounted so switching languages crossfades without a flash.
 export function BrandLogo({ className = "" }: { className?: string }) {
   const { locale } = useLanguage();
