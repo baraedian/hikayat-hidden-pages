@@ -519,8 +519,9 @@ img.story-cover,
 }
 .detail-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: clamp(300px, 30vw, 420px) 1fr;
   gap: 70px;
+  align-items: start;
   margin-block: 50px 70px;
 }
 .detail-copy h1 {
@@ -1136,7 +1137,8 @@ progress::-moz-progress-bar {
     margin-block: 28px;
   }
   .detail-layout .story-cover {
-    max-width: 240px;
+    width: min(100%, 300px);
+    max-width: 300px;
     margin: auto;
   }
   .detail-copy h1 {
