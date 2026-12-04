@@ -14,6 +14,175 @@ export type Database = {
   }
   public: {
     Tables: {
+      map_hotspots: {
+        Row: {
+          dialogue_ar: string
+          dialogue_en: string
+          dialogue_fr: string
+          fact_ar: string
+          fact_en: string
+          fact_fr: string
+          id: string
+          kind: string
+          location_id: string
+          speaker_name_ar: string
+          speaker_name_en: string
+          speaker_name_fr: string
+          title_ar: string
+          title_en: string
+          title_fr: string
+          x_percent: number
+          y_percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          dialogue_ar?: string
+          dialogue_en?: string
+          dialogue_fr?: string
+          fact_ar?: string
+          fact_en?: string
+          fact_fr?: string
+          id?: string
+          kind?: string
+          location_id: string
+          speaker_name_ar?: string
+          speaker_name_en?: string
+          speaker_name_fr?: string
+          title_ar?: string
+          title_en?: string
+          title_fr?: string
+          x_percent: number
+          y_percent: number
+        }
+        Update: {
+          dialogue_ar?: string
+          dialogue_en?: string
+          dialogue_fr?: string
+          fact_ar?: string
+          fact_en?: string
+          fact_fr?: string
+          id?: string
+          kind?: string
+          location_id?: string
+          speaker_name_ar?: string
+          speaker_name_en?: string
+          speaker_name_fr?: string
+          title_ar?: string
+          title_en?: string
+          title_fr?: string
+          x_percent?: number
+          y_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_hotspots_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "map_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_locations: {
+        Row: {
+          id: string
+          order_index: number
+          quiz_options: NonNullable<Json>
+          quiz_question_ar: string
+          quiz_question_en: string
+          quiz_question_fr: string
+          scene_image_url: string
+          stamp_image_url: string
+          stamp_name_ar: string
+          stamp_name_en: string
+          stamp_name_fr: string
+          status: string
+          story_id: string | null
+          subtitle_ar: string
+          subtitle_en: string
+          subtitle_fr: string
+          title_ar: string
+          title_en: string
+          title_fr: string
+          x_percent: number
+          y_percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          order_index?: number
+          quiz_options?: NonNullable<Json>
+          quiz_question_ar?: string
+          quiz_question_en?: string
+          quiz_question_fr?: string
+          scene_image_url?: string
+          stamp_image_url?: string
+          stamp_name_ar?: string
+          stamp_name_en?: string
+          stamp_name_fr?: string
+          status?: string
+          story_id?: string | null
+          subtitle_ar?: string
+          subtitle_en?: string
+          subtitle_fr?: string
+          title_ar?: string
+          title_en?: string
+          title_fr?: string
+          x_percent: number
+          y_percent: number
+        }
+        Update: {
+          id?: string
+          order_index?: number
+          quiz_options?: NonNullable<Json>
+          quiz_question_ar?: string
+          quiz_question_en?: string
+          quiz_question_fr?: string
+          scene_image_url?: string
+          stamp_image_url?: string
+          stamp_name_ar?: string
+          stamp_name_en?: string
+          stamp_name_fr?: string
+          status?: string
+          story_id?: string | null
+          subtitle_ar?: string
+          subtitle_en?: string
+          subtitle_fr?: string
+          title_ar?: string
+          title_en?: string
+          title_fr?: string
+          x_percent?: number
+          y_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_locations_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_settings: {
+        Row: {
+          id: string
+          map_image_url: string
+          show_travel_path: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          map_image_url?: string
+          show_travel_path?: boolean
+        }
+        Update: {
+          id?: string
+          map_image_url?: string
+          show_travel_path?: boolean
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           categories: NonNullable<Json>

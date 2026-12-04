@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { metadata } from "@/lib/library";
 import { isLocale } from "@/lib/i18n";
 import { AdventureMapPage } from "@/components/map/adventure-map-page";
+import { adventureMapQuery } from "@/lib/map-queries";
 const titles = { ar: "خريطة المغامرات", fr: "Carte d’aventure", en: "Adventure Map" };
 const descs = {
   ar: "استكشف أماكن حكايات إيدير واجمع أختام جوازك الزمني.",
@@ -16,5 +17,6 @@ export const Route = createFileRoute("/$lang/map")({
       links: [{ rel: "canonical", href: `https://idir.world/${l}/map` }],
     };
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(adventureMapQuery),
   component: AdventureMapPage,
 });

@@ -4,7 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Plus, Pencil, Eye, Trash2, LogOut, BookOpen } from "lucide-react";
+import { Plus, Pencil, Eye, Trash2, LogOut, BookOpen, Map } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { adminQuery } from "@/lib/story-queries";
 import { deleteStory, saveStory } from "@/lib/stories.functions";
@@ -100,6 +100,9 @@ function Admin() {
             <h1 className="section-label">{t("إدارة المكتبة")}</h1>
           </div>
           <div className="flex gap-3 flex-wrap">
+            <Button asChild variant="outline">
+              <Link to="/admin/map"><Map />{t("خريطة المغامرات")}</Link>
+            </Button>
             <Button asChild variant="outline">
               <Link to="/admin/settings">{t("الإعدادات")}</Link>
             </Button>

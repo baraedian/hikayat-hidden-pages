@@ -14,6 +14,12 @@
 
 # Current work
 
+- [x] Rebuild Adventure Map around uploaded artwork and database-backed locations, quizzes and hotspots
+- [x] Add protected map administration, image uploads, placement controls and admin-only footer access
+- [x] Add character dialogue, discovery counts, bonus stars and reduced-motion scene effects
+- [x] Verify public/admin security, Arabic/French/English layouts, phone controls and 53 regression tests
+- [ ] Upload final map, scene and stamp artwork — waiting for owner-supplied artwork; parchment placeholders remain
+
 - [x] Inspect stored cover resolution, full-resolution loading, and image-only styling
 - [x] Isolate cover framing and original brightness; bypass stale cover caches without image transforms
 - [x] Verify real library covers at 1280/853/390/375 widths and 1×/2×/3× density; unchanged original bytes, fresh cache keys, story navigation, and 48 regression tests passed

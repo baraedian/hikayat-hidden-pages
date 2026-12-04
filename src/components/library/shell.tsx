@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -77,6 +79,16 @@ export function Header() {
 }
 export function Footer() {
   const { locale, t } = useLanguage();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: allowed } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+      if (active) setAdmin(!!allowed);
+    });
+    return () => { active = false; };
+  }, []);
   return (
     <footer className="site-width site-footer">
       <div className="flex items-center gap-4">
@@ -89,9 +101,11 @@ export function Footer() {
         <a href="https://shop.idir.world" className="nav-link">
           {t("المتجر")}
         </a>
-        <Link to="/admin" className="nav-link">
-          {t("إدارة المكتبة")}
-        </Link>
+        {admin && (
+          <Link to="/admin" className="nav-link">
+            {t("إدارة المكتبة")}
+          </Link>
+        )}
       </div>
     </footer>
   );
