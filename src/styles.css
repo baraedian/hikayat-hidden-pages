@@ -428,13 +428,29 @@
   background: var(--paper);
   box-shadow: var(--shadow-book);
 }
-/* Crisper cover artwork: keep the browser's sharpest image resampling and
-   promote the cover to its own compositing layer so page turns don't soften it. */
+/* High-DPI crisp cover rendering: keep the browser's sharpest image resampling,
+   promote the cover to its own compositing layer so page turns don't soften it,
+   and hide the backface so no resampled copy is ever composited. */
 .book-cover img,
 img.story-cover,
 .story-cover img {
   image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
   transform: translateZ(0);
+  filter: none;
+}
+/* The cover box is always exactly 3:4 and the artwork fills it by cropping
+   (object-fit: cover), never by stretching. */
+.story-cover,
+.book-cover {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.story-cover img,
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .neutral-cover {
   position: relative;
