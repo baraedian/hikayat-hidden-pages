@@ -13,7 +13,9 @@ function DefaultLanguage() {
     let language = "ar";
     try {
       language = localStorage.getItem("idir:language") ?? "ar";
-    } catch {}
+    } catch {
+      // Storage can be unavailable (private mode); fall back to Arabic.
+    }
     void navigate({
       to: "/$lang",
       params: { lang: isLocale(language) ? language : "ar" },

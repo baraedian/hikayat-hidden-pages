@@ -359,7 +359,9 @@ export function useLanguage() {
 export function rememberLanguage(locale: Locale, admin = false) {
   try {
     localStorage.setItem(admin ? "idir:admin-language" : "idir:language", locale);
-  } catch {}
+  } catch {
+    // Storage can be unavailable (private mode); the language still applies for this visit.
+  }
   window.dispatchEvent(new Event("idir:language"));
 }
 

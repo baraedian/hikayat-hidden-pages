@@ -31,11 +31,13 @@ export function IllustratedSpread({
 }) {
   const t = (s: string) => translate(s, locale);
   const [palette, setPalette] = useState<ReturnType<typeof edgePalette>>(null);
-  const [failed, setFailed] = useState(false);
+  // Track each picture separately so one broken file never hides the other.
+  const [mobileFailed, setMobileFailed] = useState(false);
+  const [desktopFailed, setDesktopFailed] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     setPalette(null);
-    setFailed(false);
+    setMobileFailed(false);
     if (!unit.image_url) return;
     let active = true;
     // Sample separately: a CORS failure must never prevent the illustration displaying.
@@ -71,7 +73,12 @@ export function IllustratedSpread({
       active = false;
     };
   }, [unit.image_url]);
-  const desktopImage = unit.image_portrait_url || unit.image_url;
+  useEffect(() => {
+    setDesktopFailed(false);
+  }, [unit.image_portrait_url]);
+  // Desktop prefers the portrait, falls back to the page picture, then to the placeholder.
+  const portraitImage = !desktopFailed ? unit.image_portrait_url : "";
+  const desktopImage = portraitImage || (!mobileFailed ? unit.image_url : "");
   const placeholder = (
     <div>
       <GeometricMark className="mx-auto size-20" />
@@ -81,7 +88,7 @@ export function IllustratedSpread({
     </div>
   );
   const tokens =
-    palette && !failed
+    palette && !mobileFailed
       ? ({
           "--illustration-background": palette.background,
           "--illustration-foreground": palette.foreground,
@@ -126,22 +133,22 @@ export function IllustratedSpread({
       }}
     >
       <div className="spread-illustration">
-        {unit.image_url && !failed ? (
+        {unit.image_url && !mobileFailed ? (
           <img
             className="page-art page-art-mobile"
             src={unit.image_url}
             alt={unit.image_alt}
-            onError={() => setFailed(true)}
+            onError={() => setMobileFailed(true)}
           />
         ) : (
           <div className="page-placeholder page-placeholder-mobile">{placeholder}</div>
         )}
-        {desktopImage && !failed ? (
+        {desktopImage ? (
           <img
             className="page-art page-art-desktop"
             src={desktopImage}
             alt={unit.image_alt}
-            onError={() => setFailed(true)}
+            onError={() => (portraitImage ? setDesktopFailed(true) : setMobileFailed(true))}
           />
         ) : (
           <div className="page-placeholder page-placeholder-desktop">{placeholder}</div>
