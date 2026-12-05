@@ -1,5 +1,5 @@
 import { direction as readingDirection, translate, brands, type Locale } from "@/lib/i18n";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BRAND, paragraphs, type Unit } from "@/lib/library";
 import { edgePalette, swipeStep } from "@/lib/reader-presentation";
 import { GeometricMark } from "./art";
@@ -15,6 +15,7 @@ export function IllustratedSpread({
   direction,
   onTurn,
   locale,
+  navigation,
 }: {
   locale: Locale;
   unit: Unit;
@@ -25,6 +26,7 @@ export function IllustratedSpread({
   font: number;
   preview: boolean;
   direction: "next" | "previous" | "none";
+  navigation: ReactNode;
   onTurn: (step: number) => void;
 }) {
   const t = (s: string) => translate(s, locale);
@@ -69,6 +71,15 @@ export function IllustratedSpread({
       active = false;
     };
   }, [unit.image_url]);
+  const desktopImage = unit.image_portrait_url || unit.image_url;
+  const placeholder = (
+    <div>
+      <GeometricMark className="mx-auto size-20" />
+      <p className="text-xs mt-3">
+        {preview ? t("مساحة الرسم · بانتظار الرسوم المعتمدة") : brands[locale]}
+      </p>
+    </div>
+  );
   const tokens =
     palette && !failed
       ? ({
@@ -117,35 +128,41 @@ export function IllustratedSpread({
       <div className="spread-illustration">
         {unit.image_url && !failed ? (
           <img
-            className="page-art"
+            className="page-art page-art-mobile"
             src={unit.image_url}
             alt={unit.image_alt}
             onError={() => setFailed(true)}
           />
         ) : (
-          <div className="page-placeholder">
-            <div>
-              <GeometricMark className="mx-auto size-20" />
-              <p className="text-xs mt-3">
-                {preview ? t("مساحة الرسم · بانتظار الرسوم المعتمدة") : brands[locale]}
-              </p>
-            </div>
-          </div>
+          <div className="page-placeholder page-placeholder-mobile">{placeholder}</div>
+        )}
+        {desktopImage && !failed ? (
+          <img
+            className="page-art page-art-desktop"
+            src={desktopImage}
+            alt={unit.image_alt}
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <div className="page-placeholder page-placeholder-desktop">{placeholder}</div>
         )}
       </div>
       <div className="spread-copy" dir={readingDirection(locale)}>
-        <p className="spread-page-number">
-          {t("الصفحة")} {(index + 1).toLocaleString(locale)} {t("من")}{" "}
-          {total.toLocaleString(locale)}
-        </p>
-        <h2>{unit.title || title}</h2>
-        <div className={`story-text reader-font-${font}`}>
-          {paragraphs(text ?? unit.text).map((p, i) => (
-            <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
-              {p}
-            </p>
-          ))}
+        <div className="spread-copy-scroll">
+          <p className="spread-page-number">
+            {t("الصفحة")} {(index + 1).toLocaleString(locale)} {t("من")}{" "}
+            {total.toLocaleString(locale)}
+          </p>
+          <h2 data-fallback={!unit.title}>{unit.title || title}</h2>
+          <div className={`story-text reader-font-${font}`}>
+            {paragraphs(text ?? unit.text).map((p, i) => (
+              <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
+                {p}
+              </p>
+            ))}
+          </div>
         </div>
+        {navigation}
       </div>
     </article>
   );

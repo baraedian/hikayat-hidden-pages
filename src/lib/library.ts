@@ -8,6 +8,7 @@ export const unitSchema = z.object({
   text: z.string().default(""),
   text_without_diacritics: z.string().optional(),
   image_path: z.string().default(""),
+  image_portrait_path: z.string().optional(),
   image_alt: z.string().default(""),
 });
 export const editionSchema = z.object({
@@ -47,7 +48,10 @@ export const storySchema = z.object({
   seo_description: z.string().optional(),
 });
 export type StoryInput = z.infer<typeof storySchema>;
-export type Unit = z.infer<typeof unitSchema> & { image_url?: string };
+export type Unit = z.infer<typeof unitSchema> & {
+  image_url?: string;
+  image_portrait_url?: string;
+};
 export type Story = Omit<StoryInput, "units"> & {
   units: Unit[];
   cover_url?: string;
@@ -83,7 +87,11 @@ export function hasStoryContent(
       story.audio_path?.trim() ||
       story.video_path?.trim() ||
       story.units.some(
-        (u) => u.text.trim() || u.text_without_diacritics?.trim() || u.image_path.trim(),
+        (u) =>
+          u.text.trim() ||
+          u.text_without_diacritics?.trim() ||
+          u.image_path.trim() ||
+          u.image_portrait_path?.trim(),
       ),
   );
 }

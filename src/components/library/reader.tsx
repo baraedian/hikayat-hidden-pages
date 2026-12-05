@@ -27,7 +27,7 @@ import {
 import { paragraphs, type Story } from "@/lib/library";
 import { initialPosition, readPosition, savePosition, type ReadingPosition } from "@/lib/progress";
 import { IllustratedSpread } from "./illustrated-spread";
-import { pageProgress } from "@/lib/reader-presentation";
+import { arrowKeyStep, pageProgress } from "@/lib/reader-presentation";
 import { applyTheme, preferredTheme } from "@/lib/theme";
 import { pageText, preferredTextMode, rememberTextMode, type TextMode } from "@/lib/narration";
 import { NarrationPlayer } from "./narration-player";
@@ -37,11 +37,13 @@ export function Reader({
   preview = false,
   requestedUnit,
   switched = false,
+  forceMobile = false,
 }: {
   story: Story;
   preview?: boolean;
   requestedUnit?: string | undefined;
   switched?: boolean;
+  forceMobile?: boolean;
 }) {
   const { locale, t, dir } = useLanguage();
   const navigate = useNavigate();
@@ -176,23 +178,70 @@ export function Reader({
       window.removeEventListener("pagehide", capture);
     };
   }, [ready, persist, restore, story.mode]);
-  function go(next: number, markComplete = false) {
-    const target = story.units[next];
-    if (!target || !unit) return;
-    const currentIndex = story.units.findIndex((u) => u.id === positionRef.current.unitId);
-    if (next === currentIndex) {
+  const go = useCallback(
+    (next: number, markComplete = false) => {
+      const target = story.units[next];
+      if (!target || !unit) return;
+      const currentIndex = story.units.findIndex((u) => u.id === positionRef.current.unitId);
+      if (next === currentIndex) {
+        setToc(false);
+        return;
+      }
+      setDirection(next > currentIndex ? "next" : "previous");
+      const completed = markComplete
+        ? [...new Set([...positionRef.current.completed, unit.id])]
+        : positionRef.current.completed;
+      const p = { ...initialPosition(target.id), completed };
+      persist(p);
+      restore(p);
       setToc(false);
-      return;
-    }
-    setDirection(next > currentIndex ? "next" : "previous");
-    const completed = markComplete
-      ? [...new Set([...positionRef.current.completed, unit.id])]
-      : positionRef.current.completed;
-    const p = { ...initialPosition(target.id), completed };
-    persist(p);
-    restore(p);
-    setToc(false);
-  }
+    },
+    [persist, restore, story.units, unit],
+  );
+  useEffect(() => {
+    if (story.mode !== "illustrated") return;
+    const next = story.units[index + 1];
+    if (!next) return;
+    const sources = [...new Set([next.image_url, next.image_portrait_url].filter(Boolean))] as string[];
+    const images = sources.map((source) => {
+      const image = new Image();
+      image.src = source;
+      return image;
+    });
+    return () => {
+      images.forEach((image) => {
+        image.onload = null;
+        image.onerror = null;
+      });
+    };
+  }, [index, story.mode, story.units]);
+  useEffect(() => {
+    if (!ready || story.mode !== "illustrated") return;
+    const keydown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        toc ||
+        !window.matchMedia("(min-width: 768px)").matches ||
+        bodyRef.current?.closest(".preview-mobile")
+      )
+        return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')
+      )
+        return;
+      const step = arrowKeyStep(event.key, dir === "rtl" ? "rtl" : "ltr");
+      if (!step || !story.units[index + step]) return;
+      event.preventDefault();
+      go(index + step, step > 0);
+    };
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  }, [dir, go, index, ready, story.mode, story.units, toc]);
   function complete() {
     if (!unit) return;
     persist({
@@ -220,8 +269,79 @@ export function Reader({
         </Button>
       </main>
     );
+  function renderNavigation(split: boolean) {
+    if (!unit) return null;
+    return (
+      <nav
+        className={`reader-navigation${split ? " reader-navigation-split" : ""}`}
+        aria-label={t("التنقل في الحكاية")}
+      >
+        <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
+          <ArrowRight />
+          {t("السابق")}
+        </Button>
+        <div className="reader-navigation-center">
+          <span className="reader-page-counter reader-page-counter-full" aria-live="polite">
+            {t(story.mode === "chapters" ? "الفصل" : "الصفحة")} {(index + 1).toLocaleString(locale)}{" "}
+            {t("من")} {story.units.length.toLocaleString(locale)}
+          </span>
+          <span className="reader-page-counter reader-page-counter-compact" aria-live="polite">
+            {(index + 1).toLocaleString(locale)} / {story.units.length.toLocaleString(locale)}
+          </span>
+          {locale === "ar" && version && (
+            <div className="diacritics-toggle" role="group" aria-label="تشكيل النص" dir="rtl">
+              <Button
+                variant={version.active === "with" ? "default" : "outline"}
+                aria-pressed={version.active === "with"}
+                disabled={!version.hasWith}
+                onClick={() => {
+                  restoring.current = true;
+                  setTextMode("with");
+                  rememberTextMode("with");
+                  restore(positionRef.current);
+                }}
+              >
+                بِالتَّشْكِيلِ
+              </Button>
+              <Button
+                variant={version.active === "without" ? "default" : "outline"}
+                aria-pressed={version.active === "without"}
+                disabled={!version.hasWithout}
+                onClick={() => {
+                  restoring.current = true;
+                  setTextMode("without");
+                  rememberTextMode("without");
+                  restore(positionRef.current);
+                }}
+              >
+                بِدُونِ تَشْكِيلٍ
+              </Button>
+            </div>
+          )}
+        </div>
+        {index < story.units.length - 1 ? (
+          <Button onClick={() => go(index + 1, true)}>
+            {t("التالي")}
+            <ArrowLeft />
+          </Button>
+        ) : (
+          <Button onClick={complete} disabled={position.completed.includes(unit.id)}>
+            <Check />
+            {position.completed.includes(unit.id) ? t("اكتملت الحكاية") : t("إنهاء الحكاية")}
+          </Button>
+        )}
+      </nav>
+    );
+  }
   return (
-    <main className="reader" data-theme={dark ? "dark" : "light"} data-focus={focus} dir={dir}>
+    <main
+      className="reader"
+      data-theme={dark ? "dark" : "light"}
+      data-focus={focus}
+      data-mode={story.mode}
+      data-force-mobile={forceMobile || undefined}
+      dir={dir}
+    >
       <header className="reader-header">
         <div className="reader-topbar" dir="ltr">
           <div className="reader-home">
@@ -330,6 +450,7 @@ export function Reader({
             preview={preview}
             direction={direction}
             locale={locale}
+            navigation={renderNavigation(true)}
             onTurn={(step) => go(index + step, step > 0)}
           />
         </div>
@@ -360,54 +481,11 @@ export function Reader({
           />
         )}
       </div>
-      <div className="reader-bottom">
+      <div className="reader-bottom" data-split-navigation={story.mode === "illustrated"}>
         {story.audio_path && (
           <NarrationPlayer key={`${story.id}-${story.audio_path}`} path={story.audio_path} />
         )}
-        <nav className="reader-navigation" aria-label={t("التنقل في الحكاية")}>
-          <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-            <ArrowRight />
-            {t("السابق")}
-          </Button>
-          <div className="reader-navigation-center">
-            <span className="reader-page-counter" aria-live="polite">
-              {t(story.mode === "chapters" ? "الفصل" : "الصفحة")} {" "}
-              {(index + 1).toLocaleString(locale)} {t("من")} {" "}
-              {story.units.length.toLocaleString(locale)}
-            </span>
-            {locale === "ar" && version && (
-              <div className="diacritics-toggle" role="group" aria-label="تشكيل النص" dir="rtl">
-                <Button variant={version.active === "with" ? "default" : "outline"}
-                  aria-pressed={version.active === "with"} disabled={!version.hasWith}
-                  onClick={() => {
-                    restoring.current = true;
-                    setTextMode("with");
-                    rememberTextMode("with");
-                    restore(positionRef.current);
-                  }}>بِالتَّشْكِيلِ</Button>
-                <Button variant={version.active === "without" ? "default" : "outline"}
-                  aria-pressed={version.active === "without"} disabled={!version.hasWithout}
-                  onClick={() => {
-                    restoring.current = true;
-                    setTextMode("without");
-                    rememberTextMode("without");
-                    restore(positionRef.current);
-                  }}>بِدُونِ تَشْكِيلٍ</Button>
-              </div>
-            )}
-          </div>
-          {index < story.units.length - 1 ? (
-            <Button onClick={() => go(index + 1, true)}>
-              {t("التالي")}
-              <ArrowLeft />
-            </Button>
-          ) : (
-            <Button onClick={complete} disabled={position.completed.includes(unit.id)}>
-              <Check />
-              {position.completed.includes(unit.id) ? t("اكتملت الحكاية") : t("إنهاء الحكاية")}
-            </Button>
-          )}
-        </nav>
+        {renderNavigation(false)}
       </div>
       <Dialog open={toc} onOpenChange={setToc}>
         <DialogContent dir="rtl">

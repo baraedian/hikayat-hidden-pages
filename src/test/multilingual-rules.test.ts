@@ -9,7 +9,7 @@ import {
 import { storySchema, editionSchema, matchesStory } from "@/lib/library";
 import { direction, rememberLanguage } from "@/lib/i18n";
 import { initialPosition, savePosition, readPosition } from "@/lib/progress";
-import { swipeStep, pageProgress } from "@/lib/reader-presentation";
+import { swipeStep, pageProgress, arrowKeyStep } from "@/lib/reader-presentation";
 const story = storySchema.parse({
   id: "00000000-0000-4000-8000-000000000001",
   title: "العربية",
@@ -108,6 +108,24 @@ describe("Multilingual business rules", () => {
     expect(swipeStep(-90, 0, "rtl")).toBe(1);
     expect(swipeStep(90, 0, "ltr")).toBe(1);
     expect(swipeStep(-90, 0, "ltr")).toBe(-1);
+  });
+  it("shares one optional portrait across editions without replacing landscape artwork", () => {
+    const withPortrait = storySchema.parse({
+      ...story,
+      units: [{ ...story.units[0], image_portrait_path: "portrait.webp" }, story.units[1]],
+    });
+    const translated = editionStory(withPortrait, fr);
+    expect(translated.units[0]).toMatchObject({
+      image_path: "shared.png",
+      image_portrait_path: "portrait.webp",
+    });
+  });
+  it("turns Arabic pages left for next and French or English pages right for next", () => {
+    expect(arrowKeyStep("ArrowLeft", "rtl")).toBe(1);
+    expect(arrowKeyStep("ArrowRight", "rtl")).toBe(-1);
+    expect(arrowKeyStep("ArrowRight", "ltr")).toBe(1);
+    expect(arrowKeyStep("ArrowLeft", "ltr")).toBe(-1);
+    expect(arrowKeyStep("ArrowDown", "ltr")).toBe(0);
   });
   it("increases and decreases page progress in any language", () => {
     expect([0, 1, 2, 1, 0].map((i) => pageProgress(i, 3))).toEqual([0, 50, 100, 50, 0]);

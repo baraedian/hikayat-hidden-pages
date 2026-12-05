@@ -89,6 +89,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
           title: "",
           text: "",
           image_path: "",
+          image_portrait_path: "",
           image_alt: "",
         };
         return u.id === id ? { ...existing, ...patch } : existing;
@@ -181,7 +182,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
   }
   async function upload(
     file: File | undefined,
-    kind: "cover" | "image" | "audio" | "video" | "shared",
+    kind: "cover" | "image" | "portrait" | "audio" | "video" | "shared",
     id?: string,
   ) {
     if (!file) return;
@@ -215,9 +216,15 @@ export function StoryEditor({ initial }: { initial: Story }) {
           ...(kind === "cover" ? { cacheControl: "0" } : {}),
         });
       if (error) throw error;
-      if (kind === "shared" && id)
+      if ((kind === "shared" || kind === "portrait") && id)
         patchStory({
-          units: story.units.map((u) => (u.id === id ? { ...u, image_path: path } : u)),
+          units: story.units.map((u) =>
+            u.id === id
+              ? kind === "portrait"
+                ? { ...u, image_portrait_path: path }
+                : { ...u, image_path: path }
+              : u,
+          ),
         });
       else if (kind === "image" && id) patchUnit(id, { image_path: path });
       else patchEdition({ [`${kind}_path`]: path });
@@ -439,15 +446,44 @@ export function StoryEditor({ initial }: { initial: Story }) {
                     {content === "ar" && field("النص بدون تشكيل", u.text_without_diacritics ?? "", (v) => patchUnit(u.id, { text_without_diacritics: v }), true)}
                     {story.mode === "illustrated" && (
                       <>
-                        <label className="form-field">
-                          {t("رسم الصفحة")} · {languageNames[content]}
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            disabled={!editable}
-                            onChange={(e) => upload(e.target.files?.[0], "image", u.id)}
-                          />
-                        </label>
+                        <div className="page-picture-uploads">
+                          <label className="form-field">
+                            {t("رسم الصفحة")} · {languageNames[content]}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              disabled={!editable}
+                              onChange={(e) => upload(e.target.files?.[0], "image", u.id)}
+                            />
+                          </label>
+                          <label className="form-field">
+                            Portrait picture (3:4)
+                            <input
+                              type="file"
+                              aria-label="Portrait picture (3:4)"
+                              accept="image/png,image/jpeg,image/webp"
+                              disabled={!editable}
+                              onChange={(e) => upload(e.target.files?.[0], "portrait", shared.id)}
+                            />
+                          </label>
+                        </div>
+                        {shared.image_portrait_path && (
+                          <Button
+                            variant="ghost"
+                            onClick={() =>
+                              patchStory({
+                                units: story.units.map((item) =>
+                                  item.id === shared.id
+                                    ? { ...item, image_portrait_path: "" }
+                                    : item,
+                                ),
+                              })
+                            }
+                          >
+                            <Trash2 />
+                            Remove portrait picture
+                          </Button>
+                        )}
                         {field("وصف بديل للرسم", u.image_alt, (v) =>
                           patchUnit(u.id, { image_alt: v }),
                         )}

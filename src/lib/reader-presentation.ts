@@ -34,3 +34,9 @@ export function swipeStep(dx: number, dy: number, direction: "rtl" | "ltr" = "rt
     ? (dx < 0 ? 1 : -1) * (direction === "rtl" ? 1 : -1)
     : 0;
 }
+
+export function arrowKeyStep(key: string, direction: "rtl" | "ltr"): number {
+  if (key === "ArrowLeft") return direction === "rtl" ? 1 : -1;
+  if (key === "ArrowRight") return direction === "rtl" ? -1 : 1;
+  return 0;
+}

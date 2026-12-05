@@ -51,7 +51,11 @@ async function withMedia(
         audio_url: await image(story.audio_path ?? ""),
         video_url: await image(story.video_path ?? ""),
         units: await Promise.all(
-          story.units.map(async (u) => ({ ...u, image_url: await image(u.image_path) })),
+          story.units.map(async (u) => ({
+            ...u,
+            image_url: await image(u.image_path),
+            image_portrait_url: await image(u.image_portrait_path ?? ""),
+          })),
         ),
       };
     }),

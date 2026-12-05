@@ -45,6 +45,15 @@ describe("Story rules", () => {
       }),
     ).toBe(true);
   });
+  it("allows a portrait-only illustrated page to satisfy the content requirement", () => {
+    expect(
+      canPublish({
+        ...story,
+        mode: "illustrated",
+        units: [{ id: "a", title: "", text: "", image_path: "", image_portrait_path: "portrait.webp", image_alt: "" }],
+      }),
+    ).toBe(true);
+  });
   it("filters stories for ages 9–11 and rejects other ages", () => {
     expect(matchesStory(story, "", "9-11", "all")).toBe(true);
     expect(matchesStory(story, "", "6-8", "all")).toBe(false);

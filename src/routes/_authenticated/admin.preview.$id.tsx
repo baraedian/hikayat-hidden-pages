@@ -35,7 +35,13 @@ function Preview() {
   return view === "read" ? (
     <div className={`preview-${device}`} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <PreviewLanguage locale={locale}>
-        <Reader key={`${id}-${locale}`} story={data} requestedUnit={unit} preview />
+        <Reader
+          key={`${id}-${locale}`}
+          story={data}
+          requestedUnit={unit}
+          forceMobile={device === "mobile"}
+          preview
+        />
       </PreviewLanguage>
     </div>
   ) : (
