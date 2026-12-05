@@ -84,10 +84,15 @@ export function Footer() {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: allowed } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+      const { data: allowed } = await supabase.rpc("has_role", {
+        _user_id: data.user.id,
+        _role: "admin",
+      });
       if (active) setAdmin(!!allowed);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
   return (
     <footer className="site-width site-footer">

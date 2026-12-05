@@ -76,13 +76,7 @@ export interface AdventureMapData {
 }
 
 export type LocalizedField =
-  | "title"
-  | "subtitle"
-  | "stamp_name"
-  | "quiz_question"
-  | "fact"
-  | "speaker_name"
-  | "dialogue";
+  "title" | "subtitle" | "stamp_name" | "quiz_question" | "fact" | "speaker_name" | "dialogue";
 
 /** Empty translations deliberately fall back to the required Arabic wording. */
 export function localized<T extends LocalizedField>(
@@ -105,7 +99,10 @@ export const rankNames: Record<Rank, Tr> = {
 };
 
 export type Passport = Record<string, string>;
-export interface SceneProgress { found: string[]; bonus: boolean }
+export interface SceneProgress {
+  found: string[];
+  bonus: boolean;
+}
 export type MapProgress = Record<string, SceneProgress>;
 const PASSPORT_KEY = "idir:passport:v1";
 const PROGRESS_KEY = "idir:map-progress:v1";
@@ -122,7 +119,11 @@ export function readPassport(): Passport {
 export function stampCity(passport: Passport, id: string, now = new Date()): Passport {
   if (passport[id]) return passport;
   const next = { ...passport, [id]: now.toISOString() };
-  try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(next)); } catch { /* blocked storage */ }
+  try {
+    localStorage.setItem(PASSPORT_KEY, JSON.stringify(next));
+  } catch {
+    /* blocked storage */
+  }
   return next;
 }
 export function readMapProgress(): MapProgress {
@@ -134,7 +135,9 @@ export function readMapProgress(): MapProgress {
       if (!value || typeof value !== "object" || Array.isArray(value)) continue;
       const item = value as Record<string, unknown>;
       result[id] = {
-        found: Array.isArray(item["found"]) ? item["found"].filter((x): x is string => typeof x === "string") : [],
+        found: Array.isArray(item["found"])
+          ? item["found"].filter((x): x is string => typeof x === "string")
+          : [],
         bonus: item["bonus"] === true,
       };
     }
@@ -151,10 +154,17 @@ export function discoverHotspot(
 ): { progress: MapProgress; completed: boolean } {
   const previous = progress[locationId] ?? { found: [], bonus: false };
   if (!allHotspotIds.includes(hotspotId)) return { progress, completed: false };
-  const found = previous.found.includes(hotspotId) ? previous.found : [...previous.found, hotspotId];
-  const completed = !previous.bonus && allHotspotIds.length > 0 && allHotspotIds.every((id) => found.includes(id));
+  const found = previous.found.includes(hotspotId)
+    ? previous.found
+    : [...previous.found, hotspotId];
+  const completed =
+    !previous.bonus && allHotspotIds.length > 0 && allHotspotIds.every((id) => found.includes(id));
   const next = { ...progress, [locationId]: { found, bonus: previous.bonus || completed } };
-  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(next)); } catch { /* blocked storage */ }
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+  } catch {
+    /* blocked storage */
+  }
   return { progress: next, completed };
 }
 export function foundInScene(progress: MapProgress, location: MapLocation): number {
@@ -164,12 +174,26 @@ export function foundInScene(progress: MapProgress, location: MapLocation): numb
 
 export function emptyLocation(id: string = crypto.randomUUID(), order = 0): MapLocation {
   return locationSchema.parse({
-    id, order_index: order, status: "active", x_percent: 50, y_percent: 50,
-    story_id: null, quiz_options: [
-      { id: "a", is_correct: true }, { id: "b", is_correct: false }, { id: "c", is_correct: false },
-    ], hotspots: [],
+    id,
+    order_index: order,
+    status: "active",
+    x_percent: 50,
+    y_percent: 50,
+    story_id: null,
+    quiz_options: [
+      { id: "a", is_correct: true },
+      { id: "b", is_correct: false },
+      { id: "c", is_correct: false },
+    ],
+    hotspots: [],
   });
 }
 export function emptyHotspot(locationId: string, x: number, y: number): MapHotspot {
-  return hotspotSchema.parse({ id: crypto.randomUUID(), location_id: locationId, x_percent: x, y_percent: y, kind: "fact" });
+  return hotspotSchema.parse({
+    id: crypto.randomUUID(),
+    location_id: locationId,
+    x_percent: x,
+    y_percent: y,
+    kind: "fact",
+  });
 }

@@ -10,7 +10,11 @@ export function BrandLogo({ className = "" }: { className?: string }) {
   const { locale } = useLanguage();
   const { data } = useQuery(settingsQuery);
   return (
-    <span className={`logo-stack ${className}`} role="img" aria-label={data?.logos[locale]?.alt || brands[locale]}>
+    <span
+      className={`logo-stack ${className}`}
+      role="img"
+      aria-label={data?.logos[locale]?.alt || brands[locale]}
+    >
       {languages.map((l) => (
         <img
           key={l}

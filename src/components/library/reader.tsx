@@ -202,7 +202,9 @@ export function Reader({
     if (story.mode !== "illustrated") return;
     const next = story.units[index + 1];
     if (!next) return;
-    const sources = [...new Set([next.image_url, next.image_portrait_url].filter(Boolean))] as string[];
+    const sources = [
+      ...new Set([next.image_url, next.image_portrait_url].filter(Boolean)),
+    ] as string[];
     const images = sources.map((source) => {
       const image = new Image();
       image.src = source;
@@ -247,7 +249,7 @@ export function Reader({
     persist({
       ...positionRef.current,
       completed: [...new Set([...positionRef.current.completed, unit.id])],
-       paragraph: Math.max(0, paragraphs(version?.text ?? unit.text).length - 1),
+      paragraph: Math.max(0, paragraphs(version?.text ?? unit.text).length - 1),
       fraction: 1,
       updatedAt: Date.now(),
     });
@@ -352,10 +354,10 @@ export function Reader({
               </Link>
             </Button>
           </div>
-          <h1 className="reader-title" dir={dir}>{story.title || t("حكاية جديدة")}</h1>
-          <div className="reader-language">
-            {!preview && <LanguageSelector unit={unit.id} />}
-          </div>
+          <h1 className="reader-title" dir={dir}>
+            {story.title || t("حكاية جديدة")}
+          </h1>
+          <div className="reader-language">{!preview && <LanguageSelector unit={unit.id} />}</div>
         </div>
         <div className="reader-toolbar">
           <div className="reader-tools">
@@ -463,7 +465,7 @@ export function Reader({
           </p>
           <h2>{unit.title || story.title}</h2>
           <div className={`story-text reader-font-${font}`}>
-             {paragraphs(version?.text ?? unit.text).map((p, i) => (
+            {paragraphs(version?.text ?? unit.text).map((p, i) => (
               <p key={`${unit.id}-${i}`} data-paragraph={i} dir="auto">
                 {p}
               </p>

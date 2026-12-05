@@ -84,15 +84,15 @@ export function hasStoryContent(
 ) {
   return Boolean(
     story.cover_path.trim() ||
-      story.audio_path?.trim() ||
-      story.video_path?.trim() ||
-      story.units.some(
-        (u) =>
-          u.text.trim() ||
-          u.text_without_diacritics?.trim() ||
-          u.image_path.trim() ||
-          u.image_portrait_path?.trim(),
-      ),
+    story.audio_path?.trim() ||
+    story.video_path?.trim() ||
+    story.units.some(
+      (u) =>
+        u.text.trim() ||
+        u.text_without_diacritics?.trim() ||
+        u.image_path.trim() ||
+        u.image_portrait_path?.trim(),
+    ),
   );
 }
 export function canPublish(story: StoryInput) {

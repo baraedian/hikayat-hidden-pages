@@ -42,7 +42,8 @@ export function NarrationPlayer({ path }: { path: string }) {
     try {
       if (!objectUrl.current) {
         const { data, error: signingError } = await supabase.storage
-          .from("story-media").createSignedUrl(path, 60);
+          .from("story-media")
+          .createSignedUrl(path, 60);
         if (abort.signal.aborted) return;
         if (signingError || !data) throw new Error("Signing failed");
         const response = await fetch(data.signedUrl, { signal: abort.signal });
@@ -71,33 +72,57 @@ export function NarrationPlayer({ path }: { path: string }) {
     <section className="narration-player" dir="rtl" lang="ar" aria-label="استمع إلى القصة">
       <div className="narration-heading">استمع إلى القصة</div>
       <div className="narration-controls">
-        <Button size="icon" onClick={() => void toggle()} disabled={loading}
+        <Button
+          size="icon"
+          onClick={() => void toggle()}
+          disabled={loading}
           aria-label={playing ? "إيقاف التسجيل مؤقتًا" : "تشغيل التسجيل"}
-          title={playing ? "إيقاف التسجيل مؤقتًا" : "تشغيل التسجيل"}>
+          title={playing ? "إيقاف التسجيل مؤقتًا" : "تشغيل التسجيل"}
+        >
           {loading ? <LoaderCircle className="animate-spin" /> : playing ? <Pause /> : <Play />}
         </Button>
-        <input type="range" min={0} max={duration || 0} step={0.1} value={Math.min(elapsed, duration || 0)}
-          disabled={!duration || loading} dir="ltr" aria-label="موضع التسجيل الصوتي"
+        <input
+          type="range"
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={Math.min(elapsed, duration || 0)}
+          disabled={!duration || loading}
+          dir="ltr"
+          aria-label="موضع التسجيل الصوتي"
           aria-valuetext={`${audioTime(elapsed)} من ${audioTime(duration)}`}
           onChange={(event) => {
             const audio = audioRef.current;
             if (!audio) return;
             audio.currentTime = Number(event.target.value);
             setElapsed(audio.currentTime);
-          }} />
+          }}
+        />
         <span className="narration-time" dir="ltr" aria-label="الوقت المنقضي والمدة الكاملة">
           {audioTime(elapsed)} / {audioTime(duration)}
         </span>
       </div>
-      {loading && <p className="text-sm text-muted-foreground" role="status">جارٍ تحميل التسجيل…</p>}
-      {error && <p className="error-message text-sm" role="alert">{error}</p>}
-      <audio ref={audioRef} preload="none" aria-label="التسجيل الصوتي للقصة"
+      {loading && (
+        <p className="text-sm text-muted-foreground" role="status">
+          جارٍ تحميل التسجيل…
+        </p>
+      )}
+      {error && (
+        <p className="error-message text-sm" role="alert">
+          {error}
+        </p>
+      )}
+      <audio
+        ref={audioRef}
+        preload="none"
+        aria-label="التسجيل الصوتي للقصة"
         onLoadedMetadata={(event) => {
           const value = event.currentTarget.duration;
           setDuration(Number.isFinite(value) ? value : 0);
         }}
         onTimeUpdate={(event) => setElapsed(event.currentTarget.currentTime)}
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
         onError={() => {
           setPlaying(false);
@@ -105,7 +130,8 @@ export function NarrationPlayer({ path }: { path: string }) {
           setError("تعذّر تشغيل التسجيل. اضغط تشغيل للمحاولة مجددًا.");
           if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
           objectUrl.current = null;
-        }} />
+        }}
+      />
     </section>
   );
 }

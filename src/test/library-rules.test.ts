@@ -29,8 +29,12 @@ describe("Story rules", () => {
     expect(canPublish({ ...story, units: [], audio_path: "narration.mp3" })).toBe(true);
   });
   it("accepts image-only and video-only editions without optional descriptions", () => {
-    expect(canPublish({ ...story, description: "", units: [], cover_path: "cover.png" })).toBe(true);
-    expect(canPublish({ ...story, description: "", units: [], video_path: "story.mp4" })).toBe(true);
+    expect(canPublish({ ...story, description: "", units: [], cover_path: "cover.png" })).toBe(
+      true,
+    );
+    expect(canPublish({ ...story, description: "", units: [], video_path: "story.mp4" })).toBe(
+      true,
+    );
   });
   it("does not require complete pages, image alternative text, or both Arabic versions", () => {
     expect(
@@ -39,7 +43,14 @@ describe("Story rules", () => {
         description: "",
         is_sample: true,
         units: [
-          { id: "a", title: "", text: "", text_without_diacritics: "نص بلا تشكيل", image_path: "", image_alt: "" },
+          {
+            id: "a",
+            title: "",
+            text: "",
+            text_without_diacritics: "نص بلا تشكيل",
+            image_path: "",
+            image_alt: "",
+          },
           { id: "b", title: "", text: "", image_path: "page.png", image_alt: "" },
         ],
       }),
@@ -50,7 +61,16 @@ describe("Story rules", () => {
       canPublish({
         ...story,
         mode: "illustrated",
-        units: [{ id: "a", title: "", text: "", image_path: "", image_portrait_path: "portrait.webp", image_alt: "" }],
+        units: [
+          {
+            id: "a",
+            title: "",
+            text: "",
+            image_path: "",
+            image_portrait_path: "portrait.webp",
+            image_alt: "",
+          },
+        ],
       }),
     ).toBe(true);
   });

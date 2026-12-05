@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { freshCoverUrl } from "@/lib/cover-media";
 
 describe("Original cover delivery", () => {
-  const original = "https://media.example.org/storage/v1/object/sign/story-media/story/cover.webp?token=test-signature";
+  const original =
+    "https://media.example.org/storage/v1/object/sign/story-media/story/cover.webp?token=test-signature";
 
   it("keeps the original WebP object and signed access without lossy transforms", () => {
     const url = new URL(freshCoverUrl(original, "revision-1"));

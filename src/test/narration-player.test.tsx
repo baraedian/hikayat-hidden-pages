@@ -3,20 +3,37 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { NarrationPlayer } from "@/components/library/narration-player";
 
 const signing = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: () => ({ createSignedUrl: signing }) } } }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { storage: { from: () => ({ createSignedUrl: signing }) } },
+}));
 let play: ReturnType<typeof vi.spyOn>;
 let pause: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   signing.mockReset();
   signing.mockResolvedValue({ data: { signedUrl: "https://example.test/narration" }, error: null });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["audio"]) }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["audio"]) }),
+  );
   URL.createObjectURL = vi.fn().mockReturnValue("blob:local-narration");
   URL.revokeObjectURL = vi.fn();
-  play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async function (this: HTMLMediaElement) { fireEvent.play(this); });
-  pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (this: HTMLMediaElement) { fireEvent.pause(this); });
+  play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async function (
+    this: HTMLMediaElement,
+  ) {
+    fireEvent.play(this);
+  });
+  pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    fireEvent.pause(this);
+  });
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 describe("Narration lifecycle", () => {
   it("never downloads or plays automatically", () => {
     render(<NarrationPlayer path="story/narration.mp3" />);

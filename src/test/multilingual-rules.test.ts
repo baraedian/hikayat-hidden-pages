@@ -64,7 +64,11 @@ describe("Multilingual business rules", () => {
   });
   it("allows one translated page without requiring every page or image description", () => {
     expect(
-      editionCanPublish(story, { ...fr, description: "", units: fr.units.filter((u) => u.id === "stable-b") }),
+      editionCanPublish(story, {
+        ...fr,
+        description: "",
+        units: fr.units.filter((u) => u.id === "stable-b"),
+      }),
     ).toBe(true);
     expect(
       editionCanPublish(story, { ...fr, units: fr.units.map((u) => ({ ...u, image_alt: "" })) }),

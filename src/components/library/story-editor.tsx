@@ -45,9 +45,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
   const missingTitle = !edition.title.trim();
   const missingContent = !hasStoryContent(candidate);
   const publishLabel =
-    content === "ar"
-      ? "نشر النسخة العربية"
-      : `${t("نشر الحكاية")} · ${languageNames[content]}`;
+    content === "ar" ? "نشر النسخة العربية" : `${t("نشر الحكاية")} · ${languageNames[content]}`;
   function validationMessage() {
     return missingTitle
       ? t("أضف عنوان الحكاية لهذه اللغة قبل النشر.")
@@ -197,7 +195,9 @@ export function StoryEditor({ initial }: { initial: Story }) {
       file.size > (kind === "audio" || kind === "video" ? 100 : 10) * 1024 * 1024
     ) {
       setError(
-        kind === "audio" ? "يرجى اختيار ملف MP3 لا يتجاوز 100 MB. لم يُغيّر التسجيل السابق." : `${t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة.")} (${kind === "video" ? "100" : "10"} MB)`,
+        kind === "audio"
+          ? "يرجى اختيار ملف MP3 لا يتجاوز 100 MB. لم يُغيّر التسجيل السابق."
+          : `${t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة.")} (${kind === "video" ? "100" : "10"} MB)`,
       );
       return;
     }
@@ -209,12 +209,10 @@ export function StoryEditor({ initial }: { initial: Story }) {
           .pop()
           ?.replace(/[^a-z0-9]/gi, "") || "bin";
       const path = `${story.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage
-        .from("story-media")
-        .upload(path, file, {
-          contentType: kind === "audio" ? "audio/mpeg" : file.type,
-          ...(kind === "cover" ? { cacheControl: "0" } : {}),
-        });
+      const { error } = await supabase.storage.from("story-media").upload(path, file, {
+        contentType: kind === "audio" ? "audio/mpeg" : file.type,
+        ...(kind === "cover" ? { cacheControl: "0" } : {}),
+      });
       if (error) throw error;
       if ((kind === "shared" || kind === "portrait") && id)
         patchStory({
@@ -228,9 +226,17 @@ export function StoryEditor({ initial }: { initial: Story }) {
         });
       else if (kind === "image" && id) patchUnit(id, { image_path: path });
       else patchEdition({ [`${kind}_path`]: path });
-      setMessage(kind === "audio" ? "تم رفع التسجيل. احفظ التغييرات لربطه بالقصة." : t("تم رفع الصورة. احفظ الحكاية لربطها بالمحتوى."));
+      setMessage(
+        kind === "audio"
+          ? "تم رفع التسجيل. احفظ التغييرات لربطه بالقصة."
+          : t("تم رفع الصورة. احفظ الحكاية لربطها بالمحتوى."),
+      );
     } catch {
-      setError(kind === "audio" ? "تعذّر رفع التسجيل. لم يُغيّر التسجيل السابق." : t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة."));
+      setError(
+        kind === "audio"
+          ? "تعذّر رفع التسجيل. لم يُغيّر التسجيل السابق."
+          : t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة."),
+      );
     } finally {
       setBusy(false);
     }
@@ -290,11 +296,7 @@ export function StoryEditor({ initial }: { initial: Story }) {
               {t("إلغاء النشر")}
             </Button>
           ) : (
-            <Button
-              variant="secondary"
-              disabled={!editable}
-              onClick={requestPublish}
-            >
+            <Button variant="secondary" disabled={!editable} onClick={requestPublish}>
               <Send />
               {publishLabel}
             </Button>
@@ -338,7 +340,9 @@ export function StoryEditor({ initial }: { initial: Story }) {
             <div>
               {field("عنوان الحكاية", edition.title, (v) => patchEdition({ title: v }))}
               {showValidation && missingTitle && (
-                <p className="error-message mt-2" role="alert">{validationMessage()}</p>
+                <p className="error-message mt-2" role="alert">
+                  {validationMessage()}
+                </p>
               )}
             </div>
             {field("وصف قصير", edition.description, (v) => patchEdition({ description: v }), true)}
@@ -442,8 +446,19 @@ export function StoryEditor({ initial }: { initial: Story }) {
                   </div>
                   <div className="space-y-4">
                     {field("عنوان الصفحة", u.title, (v) => patchUnit(u.id, { title: v }))}
-                    {field(content === "ar" ? "النص بالتشكيل" : "النص", u.text, (v) => patchUnit(u.id, { text: v }), true)}
-                    {content === "ar" && field("النص بدون تشكيل", u.text_without_diacritics ?? "", (v) => patchUnit(u.id, { text_without_diacritics: v }), true)}
+                    {field(
+                      content === "ar" ? "النص بالتشكيل" : "النص",
+                      u.text,
+                      (v) => patchUnit(u.id, { text: v }),
+                      true,
+                    )}
+                    {content === "ar" &&
+                      field(
+                        "النص بدون تشكيل",
+                        u.text_without_diacritics ?? "",
+                        (v) => patchUnit(u.id, { text_without_diacritics: v }),
+                        true,
+                      )}
                     {story.mode === "illustrated" && (
                       <>
                         <div className="page-picture-uploads">
@@ -608,7 +623,12 @@ export function StoryEditor({ initial }: { initial: Story }) {
                 if (!file) return;
                 setBusy(true);
                 try {
-                  const ext = file.type === "image/webp" ? "webp" : file.type === "image/jpeg" ? "jpg" : "png";
+                  const ext =
+                    file.type === "image/webp"
+                      ? "webp"
+                      : file.type === "image/jpeg"
+                        ? "jpg"
+                        : "png";
                   const path = `${story.id}/${crypto.randomUUID()}.${ext}`;
                   const { error } = await supabase.storage
                     .from("story-media")

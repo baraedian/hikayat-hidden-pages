@@ -11,11 +11,19 @@ import type { Locale } from "@/lib/i18n";
 
 const copy = {
   secrets: { ar: "أسرار مكتشفة", fr: "secrets découverts", en: "secrets found" },
-  complete: { ar: "وجدت كل الأسرار! نجمة ذهبية إضافية لختمك.", fr: "Tous les secrets sont découverts ! Une étoile dorée bonus pour ton tampon.", en: "Every secret found! A bonus gold star for your stamp." },
+  complete: {
+    ar: "وجدت كل الأسرار! نجمة ذهبية إضافية لختمك.",
+    fr: "Tous les secrets sont découverts ! Une étoile dorée bonus pour ton tampon.",
+    en: "Every secret found! A bonus gold star for your stamp.",
+  },
   close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
   object: { ar: "سر في المكان", fr: "Secret du lieu", en: "Place secret" },
   character: { ar: "شخصية تتحدث", fr: "Personnage qui parle", en: "Talking character" },
-  soon: { ar: "الرسم قادم قريباً", fr: "Illustration bientôt disponible", en: "Artwork coming soon" },
+  soon: {
+    ar: "الرسم قادم قريباً",
+    fr: "Illustration bientôt disponible",
+    en: "Artwork coming soon",
+  },
 } satisfies Record<string, Tr>;
 
 export function useReducedMotion() {
@@ -58,9 +66,11 @@ export function Scene({
     setOpenId(id);
     onDiscover(id);
     onSound();
-    const willBeComplete = total > 0 && location.hotspots.every((h) =>
-      h.id === id || (progress[location.id]?.found ?? []).includes(h.id),
-    );
+    const willBeComplete =
+      total > 0 &&
+      location.hotspots.every(
+        (h) => h.id === id || (progress[location.id]?.found ?? []).includes(h.id),
+      );
     if (!wasComplete && willBeComplete) {
       setCelebrated(true);
       onComplete();
@@ -79,23 +89,43 @@ export function Scene({
     <div className="scene-experience">
       <div className="secrets-count" aria-live="polite">
         <Sparkles aria-hidden />
-        <strong>{found}/{total}</strong> {copy.secrets[locale]}
+        <strong>
+          {found}/{total}
+        </strong>{" "}
+        {copy.secrets[locale]}
       </div>
       <div
         className="scene-visual"
         onPointerMove={move}
         onPointerLeave={() => setParallax({ x: 0, y: 0 })}
-        style={{ "--pointer-x": `${parallax.x}%`, "--pointer-y": `${parallax.y}%` } as CSSProperties}
+        style={
+          { "--pointer-x": `${parallax.x}%`, "--pointer-y": `${parallax.y}%` } as CSSProperties
+        }
       >
         <div className="scene-kenburns" key={location.id}>
           {location.scene_image_display ? (
-            <img className="scene-art" src={location.scene_image_display} alt={localized(location, "title", locale)} loading="lazy" />
+            <img
+              className="scene-art"
+              src={location.scene_image_display}
+              alt={localized(location, "title", locale)}
+              loading="lazy"
+            />
           ) : (
             <div className="scene-art map-blank" aria-hidden />
           )}
         </div>
-        {!location.scene_image_display && <div className="placeholder-banner"><span>{copy.soon[locale]}</span></div>}
-        {!reduced && <div className="golden-dust" aria-hidden>{Array.from({ length: 9 }, (_, i) => <span key={i} style={{ "--i": i } as CSSProperties} />)}</div>}
+        {!location.scene_image_display && (
+          <div className="placeholder-banner">
+            <span>{copy.soon[locale]}</span>
+          </div>
+        )}
+        {!reduced && (
+          <div className="golden-dust" aria-hidden>
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} style={{ "--i": i } as CSSProperties} />
+            ))}
+          </div>
+        )}
         {location.hotspots.map((hotspot) => {
           const discovered = progress[location.id]?.found.includes(hotspot.id) ?? false;
           return (
@@ -110,8 +140,18 @@ export function Scene({
               aria-expanded={openId === hotspot.id}
               onClick={() => discover(hotspot.id)}
             >
-              {openId === hotspot.id && <span className="hotspot-ripple" key={`${openId}-${found}`} aria-hidden />}
-              <span className="hotspot-core" aria-hidden>{discovered ? <Check /> : hotspot.kind === "character" ? <MessageCircle /> : <Sparkles />}</span>
+              {openId === hotspot.id && (
+                <span className="hotspot-ripple" key={`${openId}-${found}`} aria-hidden />
+              )}
+              <span className="hotspot-core" aria-hidden>
+                {discovered ? (
+                  <Check />
+                ) : hotspot.kind === "character" ? (
+                  <MessageCircle />
+                ) : (
+                  <Sparkles />
+                )}
+              </span>
             </button>
           );
         })}
@@ -120,22 +160,51 @@ export function Scene({
             className={open.kind === "character" ? "speech-bubble" : "fact-bubble"}
             role="dialog"
             aria-label={localized(open, "title", locale)}
-            style={{ left: "50%", top: open.y_percent >= 55 ? "12px" : undefined, bottom: open.y_percent < 55 ? "12px" : undefined }}
+            style={{
+              left: "50%",
+              top: open.y_percent >= 55 ? "12px" : undefined,
+              bottom: open.y_percent < 55 ? "12px" : undefined,
+            }}
           >
-            <button type="button" className="bubble-close" onClick={() => setOpenId(null)} aria-label={copy.close[locale]}><X /></button>
+            <button
+              type="button"
+              className="bubble-close"
+              onClick={() => setOpenId(null)}
+              aria-label={copy.close[locale]}
+            >
+              <X />
+            </button>
             {open.kind === "character" ? (
               <>
-                <strong>{localized(open, "speaker_name", locale) || localized(open, "title", locale)}</strong>
+                <strong>
+                  {localized(open, "speaker_name", locale) || localized(open, "title", locale)}
+                </strong>
                 <p>{localized(open, "dialogue", locale)}</p>
               </>
             ) : (
-              <><strong>{localized(open, "title", locale)}</strong><p>{localized(open, "fact", locale)}</p></>
+              <>
+                <strong>{localized(open, "title", locale)}</strong>
+                <p>{localized(open, "fact", locale)}</p>
+              </>
             )}
           </div>
         )}
-        {celebrated && !reduced && <div className="secret-sparkles" aria-hidden>{Array.from({ length: 18 }, (_, i) => <span key={i} style={{ "--i": i } as CSSProperties}><Sparkles /></span>)}</div>}
+        {celebrated && !reduced && (
+          <div className="secret-sparkles" aria-hidden>
+            {Array.from({ length: 18 }, (_, i) => (
+              <span key={i} style={{ "--i": i } as CSSProperties}>
+                <Sparkles />
+              </span>
+            ))}
+          </div>
+        )}
       </div>
-      {(progress[location.id]?.bonus || celebrated) && <p className="secret-complete" role="status"><Sparkles />{copy.complete[locale]}</p>}
+      {(progress[location.id]?.bonus || celebrated) && (
+        <p className="secret-complete" role="status">
+          <Sparkles />
+          {copy.complete[locale]}
+        </p>
+      )}
     </div>
   );
 }

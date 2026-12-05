@@ -101,7 +101,10 @@ function Admin() {
           </div>
           <div className="flex gap-3 flex-wrap">
             <Button asChild variant="outline">
-              <Link to="/admin/map"><Map />{t("خريطة المغامرات")}</Link>
+              <Link to="/admin/map">
+                <Map />
+                {t("خريطة المغامرات")}
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/admin/settings">{t("الإعدادات")}</Link>
@@ -124,11 +127,7 @@ function Admin() {
             </Button>
           </div>
         </div>
-        <p className="notice mb-6">
-          {t(
-            "المسودات والرسوم غير المنشورة خاصة بالإدارة.",
-          )}
-        </p>
+        <p className="notice mb-6">{t("المسودات والرسوم غير المنشورة خاصة بالإدارة.")}</p>
         {error && (
           <p role="alert" className="error-message">
             {error}

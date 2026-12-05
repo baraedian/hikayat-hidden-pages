@@ -75,42 +75,45 @@ export function StoryDetail({ story, preview = false }: { story: Story; preview?
             <section className="chapter-list">
               <h2 className="section-label pt-6">
                 {story.mode === "chapters" ? t("فصول الحكاية") : t("صفحات الحكاية")}
-                <span className="chapter-count"> · {story.units.length.toLocaleString(locale)}</span>
+                <span className="chapter-count">
+                  {" "}
+                  · {story.units.length.toLocaleString(locale)}
+                </span>
               </h2>
               <div className="chapter-scroll">
-              {story.units.map((u, index) =>
-                preview ? (
-                  <Link
-                    key={u.id}
-                    to="/admin/preview/$id"
-                    params={{ id: story.id }}
-                    search={{ view: "read", unit: u.id, locale }}
-                  >
-                    <span>
-                      <span className="text-muted-foreground me-4">
-                        {(index + 1).toLocaleString(locale)}
+                {story.units.map((u, index) =>
+                  preview ? (
+                    <Link
+                      key={u.id}
+                      to="/admin/preview/$id"
+                      params={{ id: story.id }}
+                      search={{ view: "read", unit: u.id, locale }}
+                    >
+                      <span>
+                        <span className="text-muted-foreground me-4">
+                          {(index + 1).toLocaleString(locale)}
+                        </span>
+                        {u.title || `${t("الصفحة")} ${(index + 1).toLocaleString(locale)}`}
                       </span>
-                      {u.title || `${t("الصفحة")} ${(index + 1).toLocaleString(locale)}`}
-                    </span>
-                    <ArrowLeft className="size-4 text-link" />
-                  </Link>
-                ) : (
-                  <Link
-                    key={u.id}
-                    to="/$lang/read/$id"
-                    params={{ lang: locale, id: story.id }}
-                    search={{ unit: u.id }}
-                  >
-                    <span>
-                      <span className="text-muted-foreground me-4">
-                        {(index + 1).toLocaleString(locale)}
+                      <ArrowLeft className="size-4 text-link" />
+                    </Link>
+                  ) : (
+                    <Link
+                      key={u.id}
+                      to="/$lang/read/$id"
+                      params={{ lang: locale, id: story.id }}
+                      search={{ unit: u.id }}
+                    >
+                      <span>
+                        <span className="text-muted-foreground me-4">
+                          {(index + 1).toLocaleString(locale)}
+                        </span>
+                        {u.title || `${t("الصفحة")} ${(index + 1).toLocaleString(locale)}`}
                       </span>
-                      {u.title || `${t("الصفحة")} ${(index + 1).toLocaleString(locale)}`}
-                    </span>
-                    <ArrowLeft className="size-4 text-link" />
-                  </Link>
-                ),
-              )}
+                      <ArrowLeft className="size-4 text-link" />
+                    </Link>
+                  ),
+                )}
               </div>
             </section>
           )}

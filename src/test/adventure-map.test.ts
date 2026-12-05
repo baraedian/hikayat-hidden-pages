@@ -1,10 +1,26 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { discoverHotspot, emptyLocation, explorerRank, foundInScene, localized, readMapProgress, readPassport, stampCity } from "@/lib/adventure-map";
+import {
+  discoverHotspot,
+  emptyLocation,
+  explorerRank,
+  foundInScene,
+  localized,
+  readMapProgress,
+  readPassport,
+  stampCity,
+} from "@/lib/adventure-map";
 
 describe("adventure map", () => {
   beforeEach(() => localStorage.clear());
   it("ranks explorers by stamps", () => {
-    expect([0, 1, 2, 3, 4, 5].map(explorerRank)).toEqual(["junior", "junior", "keeper", "keeper", "master", "master"]);
+    expect([0, 1, 2, 3, 4, 5].map(explorerRank)).toEqual([
+      "junior",
+      "junior",
+      "keeper",
+      "keeper",
+      "master",
+      "master",
+    ]);
   });
   it("persists stamps once and survives reload", () => {
     const date = new Date("2026-12-04T10:00:00Z");
@@ -13,8 +29,12 @@ describe("adventure map", () => {
     expect(readPassport()).toEqual({ rif: date.toISOString() });
   });
   it("falls back to Arabic only when a translation is empty", () => {
-    expect(localized({ title_ar: "مكتبة", title_fr: "", title_en: "Library" }, "title", "fr")).toBe("مكتبة");
-    expect(localized({ title_ar: "مكتبة", title_fr: "", title_en: "Library" }, "title", "en")).toBe("Library");
+    expect(localized({ title_ar: "مكتبة", title_fr: "", title_en: "Library" }, "title", "fr")).toBe(
+      "مكتبة",
+    );
+    expect(localized({ title_ar: "مكتبة", title_fr: "", title_en: "Library" }, "title", "en")).toBe(
+      "Library",
+    );
   });
   it("awards one persistent bonus star only after every current hotspot is found", () => {
     let result = discoverHotspot({}, "library", "one", ["one", "two"]);
