@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   Check,
+  Clock3,
   Compass,
+  Map as MapIcon,
   LockKeyhole,
   RotateCcw,
   Stamp,
@@ -32,6 +34,12 @@ import {
   type Tr,
 } from "@/lib/adventure-map";
 import { Scene, useReducedMotion } from "./scene";
+import { useSound } from "./sound";
+import { clockCopy, formatDate } from "./clock-copy";
+import { TimeClockGame } from "./time-clock-game";
+import { HeroAlbum, PrintCards } from "./hero-cards";
+import { usePrintCards } from "./use-print-cards";
+import { findSecret, heroCards } from "@/lib/time-clock";
 
 const ui = {
   title: { ar: "خريطة المغامرات", fr: "Carte d’aventure", en: "Adventure Map" },
@@ -94,56 +102,7 @@ const ui = {
   },
 } satisfies Record<string, Tr>;
 
-function useSound() {
-  const [muted, setMuted] = useState(false);
-  const ctx = useRef<AudioContext | null>(null);
-  useEffect(() => {
-    try {
-      setMuted(localStorage.getItem("idir:map-muted") === "1");
-    } catch {
-      /* blocked */
-    }
-  }, []);
-  const toggle = () =>
-    setMuted((m) => {
-      try {
-        localStorage.setItem("idir:map-muted", m ? "0" : "1");
-      } catch {
-        /* blocked */
-      }
-      return !m;
-    });
-  const play = (kind: "tick" | "chime") => {
-    if (muted) return;
-    try {
-      ctx.current ??= new AudioContext();
-      const c = ctx.current;
-      const notes = kind === "tick" ? [1800, 1400] : [880, 1320, 1760];
-      notes.forEach((frequency, i) => {
-        const oscillator = c.createOscillator();
-        const gain = c.createGain();
-        const time = c.currentTime + i * (kind === "tick" ? 0.12 : 0.1);
-        oscillator.type = kind === "tick" ? "square" : "sine";
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(0.0001, time);
-        gain.gain.exponentialRampToValueAtTime(kind === "tick" ? 0.05 : 0.12, time + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, time + (kind === "tick" ? 0.05 : 0.4));
-        oscillator.connect(gain).connect(c.destination);
-        oscillator.start(time);
-        oscillator.stop(time + 0.45);
-      });
-    } catch {
-      /* audio unavailable */
-    }
-  };
-  return { muted, toggle, play };
-}
-
-const fmt = (iso: string, locale: Locale) =>
-  new Date(iso).toLocaleDateString(
-    locale === "ar" ? "ar-MA" : locale === "fr" ? "fr-FR" : "en-GB",
-    { day: "numeric", month: "long", year: "numeric" },
-  );
+const fmt = formatDate;
 
 function Seal({
   location,
@@ -227,8 +186,14 @@ export function AdventureMapPage() {
   const [tab, setTab] = useState<"see" | "quiz" | "seal">("see");
   const [answer, setAnswer] = useState<{ id: string; ok: boolean } | null>(null);
   const [burst, setBurst] = useState(0);
+  const [view, setView] = useState<"clock" | "map">("clock");
   const reduced = useReducedMotion();
   const sound = useSound();
+  const cards = useMemo(
+    () => heroCards(data.locations, passport, progress),
+    [data.locations, passport, progress],
+  );
+  const printer = usePrintCards();
   useEffect(() => {
     setPassport(readPassport());
     setProgress(readMapProgress());
@@ -280,6 +245,12 @@ export function AdventureMapPage() {
     );
     setProgress(result.progress);
   }
+  function findInClock(location: MapLocation, hotspotId: string) {
+    setProgress((p) => findSecret(p, location, hotspotId).progress);
+  }
+  function winInClock(location: MapLocation) {
+    setPassport((p) => stampCity(p, location.id));
+  }
 
   return (
     <>
@@ -287,10 +258,28 @@ export function AdventureMapPage() {
       <main className="site-width adventure-map" dir={dir}>
         <div className="map-top">
           <div>
-            <h1 className="map-title">{ui.title[locale]}</h1>
-            <p className="map-intro">{ui.intro[locale]}</p>
+            <h1 className="map-title">
+              {view === "clock" ? clockCopy.game[locale] : ui.title[locale]}
+            </h1>
+            <p className="map-intro">
+              {view === "clock" ? clockCopy.intro[locale] : ui.intro[locale]}
+            </p>
           </div>
           <div className="map-top-actions">
+            <div className="view-switch" role="group" aria-label={clockCopy.viewSwitch[locale]}>
+              <button
+                type="button"
+                aria-pressed={view === "clock"}
+                onClick={() => setView("clock")}
+              >
+                <Clock3 aria-hidden />
+                {clockCopy.clockView[locale]}
+              </button>
+              <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}>
+                <MapIcon aria-hidden />
+                {clockCopy.mapView[locale]}
+              </button>
+            </div>
             <button
               type="button"
               className="map-sound"
@@ -305,7 +294,7 @@ export function AdventureMapPage() {
                 <button type="button" className="passport-button" data-rank={rank}>
                   <Stamp />
                   <span>
-                    {ui.passport[locale]} · {count}/{active.length} {ui.stamps[locale]}
+                    {clockCopy.album[locale]} · {count}/{active.length} {clockCopy.cards[locale]}
                   </span>
                   <span className="rank-badge" data-rank={rank}>
                     {rankNames[rank][locale]}
@@ -315,284 +304,276 @@ export function AdventureMapPage() {
               <SheetContent
                 side={dir === "rtl" ? "left" : "right"}
                 dir={dir}
-                className="passport-sheet"
+                className="passport-sheet hero-album-sheet w-full sm:max-w-xl"
               >
-                <SheetTitle className="passport-heading">{ui.passport[locale]}</SheetTitle>
-                <span className="rank-badge" data-rank={rank}>
-                  {rankNames[rank][locale]} · {count}/{active.length}
-                </span>
-                <div className="passport-pages">
-                  {data.locations.map((location) => (
-                    <article
-                      key={location.id}
-                      className="passport-page"
-                      data-done={!!passport[location.id]}
-                      data-soon={location.status === "coming_soon"}
-                    >
-                      <h3>{localized(location, "title", locale)}</h3>
-                      <p className="passport-era">{localized(location, "subtitle", locale)}</p>
-                      {location.status === "coming_soon" ? (
-                        <div className="soon-cloud">{ui.soon[locale]}</div>
-                      ) : (
-                        <>
-                          <Seal
-                            location={location}
-                            locale={locale}
-                            date={passport[location.id]}
-                            bonus={progress[location.id]?.bonus}
-                          />
-                          {!passport[location.id] && (
-                            <p className="passport-hint">{ui.visit[locale]}</p>
-                          )}
-                        </>
-                      )}
-                    </article>
-                  ))}
-                </div>
+                <SheetTitle className="passport-heading">{clockCopy.album[locale]}</SheetTitle>
+                <HeroAlbum cards={cards} locale={locale} rank={rank} onPrint={printer.print} />
               </SheetContent>
             </Sheet>
           </div>
         </div>
 
-        <div className="map-layout" data-selected={!!selected}>
-          <div className="map-frame">
-            <div className="map-canvas" dir="ltr">
-              <div
-                className="map-zoom-layer"
-                style={
-                  {
-                    transformOrigin: selected
-                      ? `${selected.x_percent}% ${selected.y_percent}%`
-                      : "50% 50%",
-                    transform: selected ? "scale(1.6)" : "scale(1)",
-                    "--pin-scale": selected ? 0.625 : 1,
-                  } as CSSProperties
-                }
-              >
-                {data.settings.map_image_display ? (
-                  <img
-                    className="map-artwork"
-                    src={data.settings.map_image_display}
-                    alt={ui.title[locale]}
-                  />
-                ) : (
-                  <div className="map-artwork map-blank" aria-hidden />
-                )}
-                {data.settings.show_travel_path && (
-                  <svg
-                    className="travel-path"
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    aria-hidden
+        {view === "clock" ? (
+          <TimeClockGame
+            locations={data.locations}
+            passport={passport}
+            progress={progress}
+            locale={locale}
+            dir={dir}
+            reduced={reduced}
+            onFind={findInClock}
+            onWin={winInClock}
+            onSound={sound.play}
+          />
+        ) : (
+          <>
+            <div className="map-layout" data-selected={!!selected}>
+              <div className="map-frame">
+                <div className="map-canvas" dir="ltr">
+                  <div
+                    className="map-zoom-layer"
+                    style={
+                      {
+                        transformOrigin: selected
+                          ? `${selected.x_percent}% ${selected.y_percent}%`
+                          : "50% 50%",
+                        transform: selected ? "scale(1.6)" : "scale(1)",
+                        "--pin-scale": selected ? 0.625 : 1,
+                      } as CSSProperties
+                    }
                   >
-                    <path d={journeyPath(active)} vectorEffect="non-scaling-stroke" />
-                  </svg>
-                )}
-                {data.locations.map((location, index) => {
-                  const isActive = location.status === "active";
-                  const mobile = mobilePinSlots[index] ?? {
-                    x: location.x_percent,
-                    y: location.y_percent,
-                  };
-                  return (
-                    <span
-                      key={location.id}
-                      className="map-pin-anchor"
-                      style={
-                        {
-                          left: `${location.x_percent}%`,
-                          top: `${location.y_percent}%`,
-                          "--anchor-x": location.x_percent,
-                          "--anchor-y": location.y_percent,
-                          "--mobile-x": mobile.x,
-                          "--mobile-y": mobile.y,
-                        } as CSSProperties
-                      }
-                    >
-                      <button
-                        type="button"
-                        className="map-pin"
-                        data-soon={!isActive}
-                        data-done={!!passport[location.id]}
-                        data-active={selectedId === location.id}
-                        data-next={next?.id === location.id}
-                        disabled={!isActive}
-                        onClick={() => open(location)}
-                        aria-label={`${localized(location, "title", locale)}${!isActive ? ` · ${ui.soon[locale]}` : ""}`}
-                      >
-                        <span className="pin-number">
-                          {isActive ? (
-                            active.findIndex((l) => l.id === location.id) + 1
-                          ) : (
-                            <LockKeyhole />
-                          )}
-                        </span>
-                      </button>
-                      <span
-                        className="pin-label"
-                        data-side={labelSide(location.x_percent, location.y_percent)}
-                        data-active={selectedId === location.id}
+                    {data.settings.map_image_display ? (
+                      <img
+                        className="map-artwork"
+                        src={data.settings.map_image_display}
+                        alt={ui.title[locale]}
+                      />
+                    ) : (
+                      <div className="map-artwork map-blank" aria-hidden />
+                    )}
+                    {data.settings.show_travel_path && (
+                      <svg
+                        className="travel-path"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
                         aria-hidden
                       >
-                        {localized(location, "title", locale)}
-                        {!isActive && ` · ${ui.soon[locale]}`}
-                      </span>
-                    </span>
-                  );
-                })}
-              </div>
-              {!data.settings.map_image_display && (
-                <div className="placeholder-banner">
-                  <Compass aria-hidden />
-                  <span>{ui.mapSoon[locale]}</span>
+                        <path d={journeyPath(active)} vectorEffect="non-scaling-stroke" />
+                      </svg>
+                    )}
+                    {data.locations.map((location, index) => {
+                      const isActive = location.status === "active";
+                      const mobile = mobilePinSlots[index] ?? {
+                        x: location.x_percent,
+                        y: location.y_percent,
+                      };
+                      return (
+                        <span
+                          key={location.id}
+                          className="map-pin-anchor"
+                          style={
+                            {
+                              left: `${location.x_percent}%`,
+                              top: `${location.y_percent}%`,
+                              "--anchor-x": location.x_percent,
+                              "--anchor-y": location.y_percent,
+                              "--mobile-x": mobile.x,
+                              "--mobile-y": mobile.y,
+                            } as CSSProperties
+                          }
+                        >
+                          <button
+                            type="button"
+                            className="map-pin"
+                            data-soon={!isActive}
+                            data-done={!!passport[location.id]}
+                            data-active={selectedId === location.id}
+                            data-next={next?.id === location.id}
+                            disabled={!isActive}
+                            onClick={() => open(location)}
+                            aria-label={`${localized(location, "title", locale)}${!isActive ? ` · ${ui.soon[locale]}` : ""}`}
+                          >
+                            <span className="pin-number">
+                              {isActive ? (
+                                active.findIndex((l) => l.id === location.id) + 1
+                              ) : (
+                                <LockKeyhole />
+                              )}
+                            </span>
+                          </button>
+                          <span
+                            className="pin-label"
+                            data-side={labelSide(location.x_percent, location.y_percent)}
+                            data-active={selectedId === location.id}
+                            aria-hidden
+                          >
+                            {localized(location, "title", locale)}
+                            {!isActive && ` · ${ui.soon[locale]}`}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {!data.settings.map_image_display && (
+                    <div className="placeholder-banner">
+                      <Compass aria-hidden />
+                      <span>{ui.mapSoon[locale]}</span>
+                    </div>
+                  )}
+                  <Compass className="map-compass-icon" aria-hidden />
+                  {selected && (
+                    <button type="button" className="map-reset" onClick={() => setSelectedId(null)}>
+                      <RotateCcw />
+                      {ui.reset[locale]}
+                    </button>
+                  )}
                 </div>
-              )}
-              <Compass className="map-compass-icon" aria-hidden />
-              {selected && (
-                <button type="button" className="map-reset" onClick={() => setSelectedId(null)}>
-                  <RotateCcw />
-                  {ui.reset[locale]}
-                </button>
-              )}
-            </div>
-          </div>
+              </div>
 
-          {selected ? (
-            <section className="mission-panel" aria-label={localized(selected, "title", locale)}>
-              <div className="mission-head">
-                <div>
-                  <h2>{localized(selected, "title", locale)}</h2>
-                  <p className="passport-era">{localized(selected, "subtitle", locale)}</p>
-                </div>
-                <button
-                  type="button"
-                  className="map-sound"
-                  onClick={() => setSelectedId(null)}
-                  aria-label={ui.close[locale]}
+              {selected ? (
+                <section
+                  className="mission-panel"
+                  aria-label={localized(selected, "title", locale)}
                 >
-                  <X />
-                </button>
-              </div>
-              <div className="mission-tabs" role="tablist">
-                {(["see", "quiz", "seal"] as const).map((key) => (
-                  <button
-                    key={key}
-                    role="tab"
-                    type="button"
-                    aria-selected={tab === key}
-                    onClick={() => setTab(key)}
-                  >
-                    {ui[key][locale]}
-                  </button>
-                ))}
-              </div>
-              {tab === "see" && (
-                <div>
-                  <p className="map-hint">{ui.tapHot[locale]}</p>
-                  <Scene
-                    key={selected.id}
-                    location={selected}
-                    locale={locale}
-                    progress={progress}
-                    onDiscover={(id) => discover(selected.id, id)}
-                    onComplete={() => sound.play("chime")}
-                    onSound={() => sound.play("tick")}
-                  />
-                </div>
-              )}
-              {tab === "quiz" && (
-                <div className="quiz">
-                  <p className="quiz-question">{localized(selected, "quiz_question", locale)}</p>
-                  <div className="quiz-options">
-                    {selected.quiz_options.map((option) => (
+                  <div className="mission-head">
+                    <div>
+                      <h2>{localized(selected, "title", locale)}</h2>
+                      <p className="passport-era">{localized(selected, "subtitle", locale)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="map-sound"
+                      onClick={() => setSelectedId(null)}
+                      aria-label={ui.close[locale]}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                  <div className="mission-tabs" role="tablist">
+                    {(["see", "quiz", "seal"] as const).map((key) => (
                       <button
-                        key={option.id}
+                        key={key}
+                        role="tab"
                         type="button"
-                        className="quiz-option"
-                        data-state={
-                          answer?.id === option.id ? (answer.ok ? "right" : "wrong") : undefined
-                        }
-                        onClick={() => choose(selected, option.id, option.is_correct)}
+                        aria-selected={tab === key}
+                        onClick={() => setTab(key)}
                       >
-                        {option[`text_${locale}`] || option.text_ar}
-                        {answer?.id === option.id && answer.ok && <Check />}
+                        {ui[key][locale]}
                       </button>
                     ))}
                   </div>
-                  {answer && (
-                    <p className="quiz-feedback" role="status" data-ok={answer.ok}>
-                      {answer.ok ? ui.right[locale] : ui.wrong[locale]}
-                    </p>
-                  )}
-                  {burst > 0 && answer?.ok && !reduced && (
-                    <div className="confetti" key={burst} aria-hidden>
-                      {Array.from({ length: 24 }, (_, i) => (
-                        <span key={i} style={{ "--i": i } as CSSProperties}>
-                          <Star />
-                        </span>
-                      ))}
+                  {tab === "see" && (
+                    <div>
+                      <p className="map-hint">{ui.tapHot[locale]}</p>
+                      <Scene
+                        key={selected.id}
+                        location={selected}
+                        locale={locale}
+                        progress={progress}
+                        onDiscover={(id) => discover(selected.id, id)}
+                        onComplete={() => sound.play("chime")}
+                        onSound={() => sound.play("tick")}
+                      />
                     </div>
                   )}
-                </div>
-              )}
-              {tab === "seal" && (
-                <div className="seal-tab">
-                  <Seal
-                    location={selected}
-                    locale={locale}
-                    date={passport[selected.id]}
-                    bonus={progress[selected.id]?.bonus}
-                  />
-                  {passport[selected.id] ? (
-                    <p>
-                      {ui.earned[locale]} {fmt(passport[selected.id] ?? "", locale)}
-                    </p>
-                  ) : (
-                    <p className="passport-hint">
-                      <LockKeyhole />
-                      {ui.locked[locale]}
-                    </p>
+                  {tab === "quiz" && (
+                    <div className="quiz">
+                      <p className="quiz-question">
+                        {localized(selected, "quiz_question", locale)}
+                      </p>
+                      <div className="quiz-options">
+                        {selected.quiz_options.map((option) => (
+                          <button
+                            key={option.id}
+                            type="button"
+                            className="quiz-option"
+                            data-state={
+                              answer?.id === option.id ? (answer.ok ? "right" : "wrong") : undefined
+                            }
+                            onClick={() => choose(selected, option.id, option.is_correct)}
+                          >
+                            {option[`text_${locale}`] || option.text_ar}
+                            {answer?.id === option.id && answer.ok && <Check />}
+                          </button>
+                        ))}
+                      </div>
+                      {answer && (
+                        <p className="quiz-feedback" role="status" data-ok={answer.ok}>
+                          {answer.ok ? ui.right[locale] : ui.wrong[locale]}
+                        </p>
+                      )}
+                      {burst > 0 && answer?.ok && !reduced && (
+                        <div className="confetti" key={burst} aria-hidden>
+                          {Array.from({ length: 24 }, (_, i) => (
+                            <span key={i} style={{ "--i": i } as CSSProperties}>
+                              <Star />
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
-                  {selected.story_id && (
-                    <Link
-                      to="/$lang/stories/$id"
-                      params={{ lang: locale, id: selected.story_id }}
-                      className="map-read"
-                    >
-                      <BookOpen />
-                      {ui.read[locale]}
-                    </Link>
+                  {tab === "seal" && (
+                    <div className="seal-tab">
+                      <Seal
+                        location={selected}
+                        locale={locale}
+                        date={passport[selected.id]}
+                        bonus={progress[selected.id]?.bonus}
+                      />
+                      {passport[selected.id] ? (
+                        <p>
+                          {ui.earned[locale]} {fmt(passport[selected.id] ?? "", locale)}
+                        </p>
+                      ) : (
+                        <p className="passport-hint">
+                          <LockKeyhole />
+                          {ui.locked[locale]}
+                        </p>
+                      )}
+                      {selected.story_id && (
+                        <Link
+                          to="/$lang/stories/$id"
+                          params={{ lang: locale, id: selected.story_id }}
+                          className="map-read"
+                        >
+                          <BookOpen />
+                          {ui.read[locale]}
+                        </Link>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </section>
-          ) : null}
-        </div>
+                </section>
+              ) : null}
+            </div>
 
-        <nav className="journey-strip" aria-label={ui.journey[locale]}>
-          {active.map((location, index) => (
-            <button
-              key={location.id}
-              type="button"
-              data-active={selectedId === location.id}
-              onClick={() => open(location)}
-            >
-              <span className="journey-number">{index + 1}</span>
-              <span className="journey-copy">
-                <strong>{localized(location, "title", locale)}</strong>
-                <small>{localized(location, "subtitle", locale)}</small>
-              </span>
-              <span className="journey-thumb">
-                {location.stamp_image_display ? (
-                  <img src={location.stamp_image_display} alt="" />
-                ) : (
-                  <Stamp />
-                )}
-                {passport[location.id] && <Check />}
-              </span>
-            </button>
-          ))}
-        </nav>
+            <nav className="journey-strip" aria-label={ui.journey[locale]}>
+              {active.map((location, index) => (
+                <button
+                  key={location.id}
+                  type="button"
+                  data-active={selectedId === location.id}
+                  onClick={() => open(location)}
+                >
+                  <span className="journey-number">{index + 1}</span>
+                  <span className="journey-copy">
+                    <strong>{localized(location, "title", locale)}</strong>
+                    <small>{localized(location, "subtitle", locale)}</small>
+                  </span>
+                  <span className="journey-thumb">
+                    {location.stamp_image_display ? (
+                      <img src={location.stamp_image_display} alt="" />
+                    ) : (
+                      <Stamp />
+                    )}
+                    {passport[location.id] && <Check />}
+                  </span>
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
+        <PrintCards cards={cards} ids={printer.printing} locale={locale} />
       </main>
       <Footer />
     </>
