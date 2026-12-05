@@ -14,6 +14,10 @@
 
 # Current work
 
+- [ ] Add shared optional portrait artwork to illustrated pages and its protected administrator upload
+- [ ] Create the desktop/tablet split reader without changing the phone reader
+- [ ] Verify portrait fallback, media permissions, navigation, narration, and 375/768/1024/1440 layouts
+
 - [x] Rebuild Adventure Map around uploaded artwork and database-backed locations, quizzes and hotspots
 - [x] Add protected map administration, image uploads, placement controls and admin-only footer access
 - [x] Add character dialogue, discovery counts, bonus stars and reduced-motion scene effects
