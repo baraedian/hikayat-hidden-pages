@@ -5,7 +5,6 @@ import {
   BookOpen,
   Check,
   Clock3,
-  Compass,
   Map as MapIcon,
   LockKeyhole,
   Stamp,
@@ -33,7 +32,7 @@ import {
   type Tr,
 } from "@/lib/adventure-map";
 import { Scene, useReducedMotion } from "./scene";
-import { PanZoomMap } from "./pan-zoom-map";
+import { BigMap } from "./big-map";
 import { useSound } from "./sound";
 import { clockCopy, formatDate } from "./clock-copy";
 import { TimeClockGame } from "./time-clock-game";
@@ -84,7 +83,6 @@ const ui = {
     fr: "Touche ce lieu sur la carte",
     en: "Tap this place on the map",
   },
-  soon: { ar: "قريباً", fr: "Bientôt", en: "Coming Soon" },
   close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
   sound: { ar: "الصوت", fr: "Son", en: "Sound" },
   pick: {
@@ -94,11 +92,6 @@ const ui = {
   },
   journey: { ar: "محطات الرحلة", fr: "Étapes du voyage", en: "Journey stops" },
   bonus: { ar: "نجمة الأسرار الذهبية", fr: "Étoile dorée des secrets", en: "Golden secrets star" },
-  mapSoon: {
-    ar: "صورة الخريطة قادمة قريباً",
-    fr: "Image de la carte bientôt disponible",
-    en: "Map artwork coming soon",
-  },
 } satisfies Record<string, Tr>;
 
 const fmt = formatDate;
@@ -158,17 +151,9 @@ export function journeyPath(locations: MapLocation[]) {
   return d;
 }
 
-/** Label chip sits above its pin unless that would leave the frame. */
-function labelSide(x: number, y: number): "top" | "bottom" | "left" | "right" {
-  if (y < 18) return x > 80 ? "left" : x < 20 ? "right" : "bottom";
-  if (x < 12) return "right";
-  if (x > 88) return "left";
-  return "top";
-}
-
 export function AdventureMapPage() {
   const { locale, dir } = useLanguage();
-  const { data } = useSuspenseQuery(adventureMapQuery);
+  const { data, dataUpdatedAt, refetch } = useSuspenseQuery(adventureMapQuery);
   const [passport, setPassport] = useState<Passport>({});
   const [progress, setProgress] = useState<MapProgress>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -176,7 +161,6 @@ export function AdventureMapPage() {
   const [answer, setAnswer] = useState<{ id: string; ok: boolean } | null>(null);
   const [burst, setBurst] = useState(0);
   const [view, setView] = useState<"clock" | "map">("clock");
-  const [mapAspect, setMapAspect] = useState(16 / 9);
   const reduced = useReducedMotion();
   const sound = useSound();
   const cards = useMemo(
@@ -184,6 +168,11 @@ export function AdventureMapPage() {
     [data.locations, passport, progress],
   );
   const printer = usePrintCards();
+  // Picture links are signed for 60 s only: fetch fresh ones when the map view opens late.
+  useEffect(() => {
+    if (view === "map" && Date.now() - dataUpdatedAt > 40_000) void refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
   useEffect(() => {
     setPassport(readPassport());
     setProgress(readMapProgress());
@@ -234,12 +223,6 @@ export function AdventureMapPage() {
       location.hotspots.map((h) => h.id),
     );
     setProgress(result.progress);
-  }
-  /** The map frame takes the picture's real shape so nothing is cropped and pins line up. */
-  function measureMap(img: HTMLImageElement) {
-    if (!img.naturalWidth || !img.naturalHeight) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    setMapAspect((current) => (Math.abs(current - ratio) > 0.001 ? ratio : current));
   }
   function findInClock(location: MapLocation, hotspotId: string) {
     setProgress((p) => findSecret(p, location, hotspotId).progress);
@@ -325,97 +308,19 @@ export function AdventureMapPage() {
           <>
             <div className="map-layout" data-selected={!!selected}>
               <div className="map-frame">
-                <PanZoomMap
-                  aspect={mapAspect}
-                  focus={
-                    selected
-                      ? { key: selected.id, x: selected.x_percent, y: selected.y_percent }
-                      : null
-                  }
-                  thumb={data.settings.map_image_display || undefined}
+                <BigMap
+                  imageKey={data.settings.map_image_url}
+                  imageUrl={data.settings.map_image_display}
+                  locations={data.locations}
+                  passport={passport}
+                  selectedId={selectedId}
+                  nextId={next?.id}
+                  path={data.settings.show_travel_path ? journeyPath(active) : ""}
                   locale={locale}
                   reduced={reduced}
-                  overlay={
-                    <>
-                      {!data.settings.map_image_display && (
-                        <div className="placeholder-banner">
-                          <Compass aria-hidden />
-                          <span>{ui.mapSoon[locale]}</span>
-                        </div>
-                      )}
-                      <Compass className="map-compass-icon" aria-hidden />
-                    </>
-                  }
-                >
-                  {data.settings.map_image_display ? (
-                    <img
-                      ref={(img) => {
-                        if (img?.complete && img.naturalWidth) measureMap(img);
-                      }}
-                      className="map-artwork"
-                      src={data.settings.map_image_display}
-                      alt={ui.title[locale]}
-                      draggable={false}
-                      onLoad={(event) => measureMap(event.currentTarget)}
-                    />
-                  ) : (
-                    <div className="map-artwork map-blank" aria-hidden />
-                  )}
-                  {data.settings.show_travel_path && (
-                    <svg
-                      className="travel-path"
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      aria-hidden
-                    >
-                      <path d={journeyPath(active)} vectorEffect="non-scaling-stroke" />
-                    </svg>
-                  )}
-                  {data.locations.map((location) => {
-                    const isActive = location.status === "active";
-                    return (
-                      <span
-                        key={location.id}
-                        className="map-pin-anchor"
-                        style={
-                          {
-                            left: `${location.x_percent}%`,
-                            top: `${location.y_percent}%`,
-                          } as CSSProperties
-                        }
-                      >
-                        <button
-                          type="button"
-                          className="map-pin"
-                          data-soon={!isActive}
-                          data-done={!!passport[location.id]}
-                          data-active={selectedId === location.id}
-                          data-next={next?.id === location.id}
-                          disabled={!isActive}
-                          onClick={() => open(location)}
-                          aria-label={`${localized(location, "title", locale)}${!isActive ? ` · ${ui.soon[locale]}` : ""}`}
-                        >
-                          <span className="pin-number">
-                            {isActive ? (
-                              active.findIndex((l) => l.id === location.id) + 1
-                            ) : (
-                              <LockKeyhole />
-                            )}
-                          </span>
-                        </button>
-                        <span
-                          className="pin-label"
-                          data-side={labelSide(location.x_percent, location.y_percent)}
-                          data-active={selectedId === location.id}
-                          aria-hidden
-                        >
-                          {localized(location, "title", locale)}
-                          {!isActive && ` · ${ui.soon[locale]}`}
-                        </span>
-                      </span>
-                    );
-                  })}
-                </PanZoomMap>
+                  onSelect={open}
+                  onOpenScene={open}
+                />
               </div>
 
               {selected ? (

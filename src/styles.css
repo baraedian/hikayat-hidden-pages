@@ -2128,18 +2128,42 @@ html[dir="ltr"] .intro-copy button svg:last-child {
 .clock-admin-help h2 { font-size: 20px; font-weight: 800; color: var(--primary); }
 .clock-admin-help ul { display: grid; gap: 4px; margin-top: 8px; padding-inline-start: 20px; list-style: disc; }
 
-/* ───────────── Interactive map view: pan & zoom ───────────── */
-.map-viewport { touch-action: none; overscroll-behavior: contain; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.map-viewport:active { cursor: grabbing; }
-.map-viewport:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.map-viewport .map-zoom-layer { transform-origin: 0 0; transition: none; will-change: transform; }
-.map-viewport .map-artwork { object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
-/* Pins stay on their spot but keep the same on-screen size at every zoom. */
-.map-viewport .map-pin-anchor { transform: scale(var(--counter, 1)); transform-origin: 0 0; }
-.map-viewport .map-pin { touch-action: none; }
-.map-viewport[data-labels="false"] .pin-label:not([data-active="true"]) { display: none; }
-.map-viewport[data-labels="true"] .pin-label, .map-viewport .pin-label[data-active="true"] { display: block; }
-.map-viewport .map-pin:hover + .pin-label, .map-viewport .map-pin:focus-visible + .pin-label { display: block; }
+/* ───────────── Big illustrated map (Leaflet, image coordinates) ───────────── */
+.big-map-frame { position: relative; aspect-ratio: var(--map-aspect, 16 / 9); border-radius: 18px; overflow: hidden; background: var(--map-parchment); isolation: isolate; }
+.big-map { position: absolute; inset: 0; z-index: 0; }
+.big-map.leaflet-container { background: var(--map-parchment); font: inherit; cursor: grab; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.big-map.leaflet-container:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+.big-map.leaflet-dragging, .big-map.leaflet-dragging .leaflet-interactive { cursor: grabbing; }
+.big-map .big-map-image { -webkit-user-drag: none; }
+/* Zoom-to-reveal scenes: parchment-edged pictures that fade in when the child zooms close. */
+.big-map .big-map-scene { box-sizing: border-box; object-fit: cover; border: 5px solid var(--map-parchment); border-radius: 22px; box-shadow: 0 0 0 2px var(--map-gold), 0 18px 40px -14px rgb(43 24 16 / 0.6); transition: opacity 320ms ease; -webkit-user-drag: none; }
+.big-map .leaflet-zoom-anim .big-map-scene { transition: opacity 320ms ease, transform 0.25s cubic-bezier(0, 0, 0.25, 1); }
+.big-map .big-map-scene:not(.is-revealed) { pointer-events: none; }
+.big-map .big-map-scene.is-revealed { cursor: pointer; }
+.big-map .travel-path { z-index: 2; overflow: visible; }
+/* Pins: Leaflet places the (zero-size) marker; the badge keeps the same size at every zoom. */
+.big-map .big-pin-marker { overflow: visible; background: none; border: 0; outline: none; }
+.big-pin { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: grid; place-items: center; cursor: pointer; }
+.big-pin-badge { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; border-radius: 50%; background: var(--map-crimson); color: #fff; border: 3px solid var(--map-parchment); box-shadow: 0 0 0 2px var(--map-gold), 0 6px 14px -4px rgb(43 24 16 / 0.6); font-size: 21px; font-weight: 900; line-height: 1; transition: transform 160ms ease; }
+.big-map .big-pin .big-pin-badge img { width: 100%; height: 100%; max-width: 100% !important; object-fit: cover; pointer-events: none; }
+.big-pin-badge svg { width: 18px; height: 18px; }
+.big-pin[data-art="true"] .big-pin-badge { background: var(--map-parchment); }
+.big-pin-number { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px; background: var(--map-crimson); color: #fff; border: 2px solid var(--map-parchment); font-size: 12px; font-weight: 900; line-height: 1; }
+.big-pin[data-done="true"] .big-pin-badge { box-shadow: 0 0 0 3px var(--map-gold), 0 0 14px 2px color-mix(in oklab, var(--map-gold) 70%, transparent); }
+.big-pin[data-done="true"]:not([data-art="true"]) .big-pin-badge { background: var(--map-gold); color: var(--map-espresso); }
+.big-pin[data-next="true"] .big-pin-badge { animation: pin-glow 2.4s infinite; }
+.big-pin-marker:hover .big-pin-badge { transform: scale(1.08); }
+.big-pin[data-active="true"] .big-pin-badge { transform: scale(1.16); box-shadow: 0 0 0 3px var(--map-crimson), 0 0 0 6px var(--map-parchment), 0 8px 18px -4px rgb(43 24 16 / 0.6); }
+.big-pin-marker:focus-visible .big-pin-badge { outline: 3px solid var(--primary); outline-offset: 4px; }
+.big-pin[data-soon="true"] { cursor: default; }
+.big-pin[data-soon="true"] .big-pin-badge { width: 38px; height: 38px; background: color-mix(in oklab, var(--muted-foreground) 55%, var(--card)); color: var(--card); box-shadow: 0 0 0 2px color-mix(in oklab, var(--map-gold) 60%, transparent); opacity: 0.92; }
+.big-pin-label { position: absolute; left: 0; top: 0; display: none; width: max-content; max-width: 170px; padding: 4px 10px; border-radius: 999px; transform: translate(-50%, calc(-100% - 38px)); background: var(--card); color: var(--foreground); border: 1px solid var(--map-gold); box-shadow: 0 2px 6px rgb(43 24 16 / 0.25); font-size: 13px; font-weight: 800; line-height: 1.35; text-align: center; white-space: normal; unicode-bidi: plaintext; pointer-events: none; }
+.big-map-frame[data-labels="true"] .big-pin-label, .big-pin-label[data-active="true"], .big-pin-marker:hover .big-pin-label, .big-pin-marker:focus-visible .big-pin-label { display: block; }
+.big-pin-label[data-hidden="true"]:not([data-active="true"]) { visibility: hidden; }
+.big-pin-label[data-active="true"] { z-index: 1; border-color: var(--map-crimson); }
+.big-map-frame .map-compass-icon { z-index: 4; transition: opacity 200ms ease; }
+.big-map-frame[data-zoomed="true"] .map-compass-icon { opacity: 0; }
+.big-map-frame .placeholder-banner { z-index: 4; }
 .map-controls { position: absolute; z-index: 5; right: 12px; bottom: 12px; display: grid; gap: 8px; }
 .map-controls button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--card); color: var(--foreground); border: 2px solid var(--map-gold); box-shadow: 0 4px 10px -4px color-mix(in oklab, var(--map-espresso) 60%, transparent); cursor: pointer; transition: transform 120ms ease, opacity 160ms ease; }
 .map-controls button:hover:not(:disabled) { transform: scale(1.06); }
@@ -2147,7 +2171,7 @@ html[dir="ltr"] .intro-copy button svg:last-child {
 .map-controls button:disabled { opacity: .45; cursor: default; }
 .map-controls svg { width: 26px; height: 26px; stroke-width: 2.6; }
 .map-minimap { position: absolute; z-index: 5; left: 12px; bottom: 12px; width: min(24%, 190px); padding: 0; overflow: hidden; border: 2px solid var(--map-gold); border-radius: 10px; background: var(--map-parchment); box-shadow: 0 6px 14px -6px var(--map-espresso); opacity: 0; pointer-events: none; transition: opacity 200ms ease; cursor: pointer; }
-.map-viewport[data-zoomed="true"] .map-minimap { opacity: 1; pointer-events: auto; }
+.big-map-frame[data-zoomed="true"] .map-minimap { opacity: 1; pointer-events: auto; }
 .map-minimap img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .map-minimap-view { position: absolute; border: 2px solid var(--map-crimson); border-radius: 3px; background: rgb(255 255 255 / 0.18); box-shadow: 0 0 0 999px rgb(43 24 16 / 0.28); pointer-events: none; }
 .map-pan-hint { position: absolute; z-index: 6; left: 50%; top: 50%; display: grid; justify-items: center; gap: 8px; padding: 14px 20px; border-radius: 22px; transform: translate(-50%, -50%); background: color-mix(in oklab, var(--card) 92%, transparent); color: var(--foreground); border: 2px solid var(--map-gold); box-shadow: 0 10px 30px -10px var(--map-espresso); font-size: 17px; font-weight: 800; text-align: center; pointer-events: none; animation: hint-in 300ms ease-out both; }
@@ -2161,8 +2185,21 @@ html[dir="ltr"] .intro-copy button svg:last-child {
   .map-pan-hint { font-size: 14px; padding: 10px 14px; }
   .map-pan-hint svg { width: 34px; height: 34px; }
 }
-@media (max-width: 480px) { .map-minimap, .map-viewport .map-compass-icon { display: none; } }
+@media (max-width: 640px) {
+  /* Phones: a taller window onto the map (the whole map still fits at the lowest zoom). */
+  .big-map-frame { aspect-ratio: 4 / 3; border-radius: 12px; }
+  .big-pin-badge { width: 44px; height: 44px; font-size: 18px; }
+  .big-pin[data-soon="true"] .big-pin-badge { width: 32px; height: 32px; }
+  .big-pin-number { min-width: 20px; height: 20px; font-size: 11px; }
+  .big-pin-label { font-size: 11px; max-width: 130px; transform: translate(-50%, calc(-100% - 32px)); }
+}
+@media (max-width: 480px) { .map-minimap, .big-map-frame .map-compass-icon { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .map-pan-hint, .map-pan-hint svg { animation: none; }
-  .map-minimap, .map-controls button { transition: none; }
+  .map-minimap, .map-controls button, .big-pin-badge, .big-map .big-map-scene { transition: none; }
+  .big-pin[data-next="true"] .big-pin-badge { animation: none; }
 }
+.form-warning { display: block; padding: 6px 10px; border-radius: 10px; background: color-mix(in oklab, #d97706 14%, var(--card)); color: var(--foreground); border: 1px solid color-mix(in oklab, #d97706 55%, transparent); font-weight: 700; }
+.admin-map-board { border: 2px solid var(--map-gold); }
+.editor-map-pin { overflow: visible; background: none; border: 0; }
+.editor-map-pin-dot { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50% 50% 50% 4px; transform: translate(-50%, -100%) rotate(-45deg); transform-origin: 50% 50%; background: var(--map-crimson); border: 3px solid #fff; box-shadow: 0 3px 8px rgb(43 24 16 / 0.5); cursor: grab; }

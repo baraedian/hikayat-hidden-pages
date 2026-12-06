@@ -28,6 +28,8 @@ import { metadata } from "@/lib/library";
 import { direction, languageNames, languages, useLanguage, type Locale } from "@/lib/i18n";
 import { adminQuery } from "@/lib/story-queries";
 import { adventureMapQuery } from "@/lib/map-queries";
+import { LARGE_MAP_PX, isLargeMap } from "@/lib/big-map";
+import { MapPinBoard } from "@/components/map/map-pin-board";
 import {
   deleteMapLocation,
   saveMapLocation,
@@ -63,17 +65,36 @@ function AssetUpload({
   value,
   display,
   folder,
+  warnLarge = false,
   onChange,
 }: {
   label: string;
   value: string;
   display: string;
   folder: string;
+  /** Warn when the picture is wider or taller than LARGE_MAP_PX (slow on phones). */
+  warnLarge?: boolean;
   onChange: (path: string, preview: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const large = warnLarge && size !== null && isLargeMap(size);
   async function upload(file?: File) {
     if (!file) return;
+    if (warnLarge) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const picked = { width: bitmap.width, height: bitmap.height };
+        bitmap.close();
+        setSize(picked);
+        if (isLargeMap(picked))
+          toast.warning(
+            `الصورة كبيرة جداً (${picked.width} × ${picked.height}). قد تكون بطيئة على الهواتف؛ يُفضّل ألا تتجاوز ${LARGE_MAP_PX} بكسل.`,
+          );
+      } catch {
+        /* size unknown: upload anyway */
+      }
+    }
     if (
       !["image/webp", "image/png", "image/jpeg"].includes(file.type) ||
       file.size > 5 * 1024 * 1024
@@ -105,7 +126,15 @@ function AssetUpload({
   return (
     <div className="map-asset-upload">
       {display ? (
-        <img src={display} alt="" />
+        <img
+          src={display}
+          alt=""
+          onLoad={(event) => {
+            const img = event.currentTarget;
+            if (warnLarge && img.naturalWidth)
+              setSize({ width: img.naturalWidth, height: img.naturalHeight });
+          }}
+        />
       ) : (
         <div className="artwork-placeholder">
           <span>الرسم قادم قريباً</span>
@@ -121,6 +150,12 @@ function AssetUpload({
         />
       </label>
       {value && <small>تم اختيار الصورة · 5 MB كحد أقصى</small>}
+      {large && size && (
+        <small className="form-warning" role="status">
+          تنبيه: مقاس الصورة {size.width} × {size.height} بكسل، أكبر من {LARGE_MAP_PX} بكسل. قد تكون
+          الخريطة بطيئة على الهواتف.
+        </small>
+      )}
       {busy && (
         <small>
           <Upload /> جارٍ الرفع…
@@ -158,9 +193,8 @@ function PlacementBoard({
   const board = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string | null } | null>(null);
-  // Same shape as on the website: the map uses the picture's own ratio, scenes are shown at 16:9.
-  const [mapRatio, setMapRatio] = useState(16 / 9);
-  const ratio = mode === "pin" ? mapRatio : 16 / 9;
+  // Same shape as on the website: scenes are shown at 16:9.
+  const ratio = 16 / 9;
   const [zoom, setZoom] = useState(1);
   function changeZoom(next: number) {
     const box = scroller.current;
@@ -245,20 +279,7 @@ function PlacementBoard({
           }}
         >
           {image ? (
-            <img
-              src={image}
-              alt="مساحة تحديد الموضع"
-              draggable={false}
-              ref={(img) => {
-                if (img?.complete && img.naturalWidth)
-                  setMapRatio(img.naturalWidth / img.naturalHeight);
-              }}
-              onLoad={(event) => {
-                const img = event.currentTarget;
-                if (img.naturalWidth && img.naturalHeight)
-                  setMapRatio(img.naturalWidth / img.naturalHeight);
-              }}
-            />
+            <img src={image} alt="مساحة تحديد الموضع" draggable={false} />
           ) : (
             <div className="artwork-placeholder">
               <span>ارفع الصورة ثم اضغط لتحديد المواضع</span>
@@ -462,12 +483,17 @@ function AdminMap() {
           <div>
             <h2>صورة الخريطة ومسار الرحلة</h2>
             <p>الصورة الأصلية محفوظة بخصوصية وتظهر للزوار برابط مؤقت.</p>
+            <p className="form-help">
+              ارفع الخريطة بدقة 4K (بنسبة 16:9، ويُفضّل WebP)؛ صور المشاهد تظهر على الخريطة عندما
+              يكبّر الأطفال على مكان ما.
+            </p>
           </div>
           <AssetUpload
             label="رفع أو استبدال صورة الخريطة"
             value={settings.map_image_url}
             display={settings.map_image_display}
             folder="map"
+            warnLarge
             onChange={(path, preview) =>
               setSettings({ ...settings, map_image_url: path, map_image_display: preview })
             }
@@ -626,14 +652,15 @@ function AdminMap() {
               اضغط على الصورة أو اسحب الدبوس. الإحداثيات تبقى مرتبطة بنفس النقطة عند تغيير حجم
               الشاشة.
             </p>
-            <PlacementBoard
-              location={draft}
-              image={settings.map_image_display}
-              mode="pin"
-              selectedHotspot={null}
-              onChange={setDraft}
-              onSelectHotspot={() => {}}
-              onAddHotspot={() => {}}
+            <MapPinBoard
+              imageKey={settings.map_image_url}
+              imageUrl={settings.map_image_display}
+              x={draft.x_percent}
+              y={draft.y_percent}
+              others={locations
+                .filter((l) => l.id !== draft.id)
+                .map((l) => ({ id: l.id, x: l.x_percent, y: l.y_percent }))}
+              onChange={(x, y) => setDraft({ ...draft, x_percent: x, y_percent: y })}
             />
             <div className="coordinate-fields">
               <label className="form-field">
