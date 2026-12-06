@@ -12,8 +12,20 @@ export const clockCopy = {
     fr: "Tourne l’aiguille de l’horloge de grand-père vers une époque, puis appuie sur « Voyager ! » : la brume magique t’y emmène.",
     en: "Turn the hand of Grandpa’s clock to a time, then press “Travel!” and the magic fog will carry you there.",
   },
-  clockView: { ar: "الساعة", fr: "L’horloge", en: "The clock" },
-  mapView: { ar: "عرض الخريطة", fr: "Vue carte", en: "Map view" },
+  chooseHero: { ar: "اختر بطلك", fr: "Choisis ton héros", en: "Choose your hero" },
+  heroHintClock: {
+    ar: "اختر بطلك، ثم أدر عقرب الساعة",
+    fr: "Choisis ton héros, puis tourne l’aiguille",
+    en: "Choose your hero, then turn the clock hand",
+  },
+  heroHintMap: {
+    ar: "اختر بطلك، ثم اضغط على مكان في الخريطة",
+    fr: "Choisis ton héros, puis touche un lieu sur la carte",
+    en: "Choose your hero, then tap a place on the map",
+  },
+  clockView: { ar: "الساعة", fr: "L’horloge", en: "Clock" },
+  mapView: { ar: "الخريطة", fr: "La carte", en: "Map" },
+  albumTabs: { ar: "أبطال الألبوم", fr: "Héros de l’album", en: "Album heroes" },
   viewSwitch: { ar: "طريقة العرض", fr: "Affichage", en: "View" },
   hand: {
     ar: "عقرب ساعة الجد: استعمل الأسهم لاختيار زمن",

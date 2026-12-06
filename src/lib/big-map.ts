@@ -99,6 +99,42 @@ export function clampCenter(
   return { lat, lng };
 }
 
+/** How many zoom steps (beyond "whole map") a fit to a group of places may use at most. */
+export const FIT_MAX_STEPS = 2;
+
+/**
+ * The view (centre and zoom) that shows a group of places with some room around them:
+ * never closer than FIT_MAX_STEPS steps in, never further out than the whole map; a single
+ * place gets the usual FOCUS_STEPS close-up.
+ */
+export function fitView(
+  points: PercentPoint[],
+  frame: ImageSize,
+  size: ImageSize,
+): { center: MapPoint; zoom: number } {
+  const min = fitZoom(frame, size);
+  if (!points.length) return { center: { lat: -size.height / 2, lng: size.width / 2 }, zoom: min };
+  const pixels = points.map((p) => percentToPoint(p.x, p.y, size));
+  const lats = pixels.map((p) => p.lat);
+  const lngs = pixels.map((p) => p.lng);
+  const mid = {
+    lat: (Math.min(...lats) + Math.max(...lats)) / 2,
+    lng: (Math.min(...lngs) + Math.max(...lngs)) / 2,
+  };
+  let zoom: number;
+  if (points.length === 1) zoom = min + FOCUS_STEPS;
+  else {
+    // Room around the places: a fifth of the group's size, at least 8 % of the picture.
+    const padW = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 0.2, size.width * 0.08);
+    const padH = Math.max((Math.max(...lats) - Math.min(...lats)) * 0.2, size.height * 0.08);
+    const w = Math.max(...lngs) - Math.min(...lngs) + padW * 2;
+    const h = Math.max(...lats) - Math.min(...lats) + padH * 2;
+    zoom = Math.log2(Math.min(frame.width / w, frame.height / h));
+  }
+  zoom = clamp(zoom, min, min + FIT_MAX_STEPS);
+  return { center: clampCenter(mid, zoom, frame, size), zoom };
+}
+
 /** Where a place's scene picture goes: centred on the pin, kept inside the map. */
 export function sceneBounds(x: number, y: number, size: ImageSize): PixelBounds {
   const width = Math.min(size.width, size.width * SCENE_WIDTH);

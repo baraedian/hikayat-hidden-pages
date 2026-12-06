@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -17,6 +17,15 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useLanguage, type Locale } from "@/lib/i18n";
 import { Header, Footer } from "@/components/library/shell";
 import { adventureMapQuery } from "@/lib/map-queries";
+import { localizedLibraryQuery } from "@/lib/story-queries";
+import {
+  groupByHero,
+  mergeStories,
+  pickHero,
+  placesForHero,
+  readHero,
+  writeHero,
+} from "@/lib/map-heroes";
 import {
   discoverHotspot,
   explorerRank,
@@ -38,6 +47,7 @@ import { clockCopy, formatDate } from "./clock-copy";
 import { TimeClockGame } from "./time-clock-game";
 import { HeroAlbum, PrintCards } from "./hero-cards";
 import { usePrintCards } from "./use-print-cards";
+import { HeroPicker } from "./hero-picker";
 import { findSecret, heroCards } from "@/lib/time-clock";
 
 const ui = {
@@ -154,6 +164,31 @@ export function journeyPath(locations: MapLocation[]) {
 export function AdventureMapPage() {
   const { locale, dir } = useLanguage();
   const { data, dataUpdatedAt, refetch } = useSuspenseQuery(adventureMapQuery);
+  const { data: localStories } = useSuspenseQuery(localizedLibraryQuery(locale));
+  const { data: arabicStories } = useSuspenseQuery(localizedLibraryQuery("ar"));
+  const search = useSearch({ from: "/$lang/map" });
+  const navigate = useNavigate({ from: "/$lang/map" });
+  const groups = useMemo(
+    () =>
+      groupByHero(
+        data.locations,
+        mergeStories(localStories, locale === "ar" ? localStories : arabicStories),
+      ),
+    [data.locations, localStories, arabicStories, locale],
+  );
+  const [heroId, setHeroId] = useState<string | null>(() =>
+    pickHero(groups.heroes, search.hero, null),
+  );
+  // After hydration: ?hero= first, then the hero chosen last time, then the most recent story.
+  useEffect(() => {
+    const id = pickHero(groups.heroes, search.hero, readHero());
+    setHeroId((current) => (current === id ? current : id));
+  }, [groups.heroes, search.hero]);
+  const places = useMemo(
+    () => placesForHero(data.locations, groups, heroId),
+    [data.locations, groups, heroId],
+  );
+  const hero = groups.heroes.find((h) => h.id === heroId) ?? null;
   const [passport, setPassport] = useState<Passport>({});
   const [progress, setProgress] = useState<MapProgress>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -163,10 +198,33 @@ export function AdventureMapPage() {
   const [view, setView] = useState<"clock" | "map">("clock");
   const reduced = useReducedMotion();
   const sound = useSound();
-  const cards = useMemo(
+  // Every card (for printing), and the album tabs: one per hero, then the library.
+  const allCards = useMemo(
     () => heroCards(data.locations, passport, progress),
     [data.locations, passport, progress],
   );
+  const albumTabs = useMemo(() => {
+    if (!groups.heroes.length) return [{ id: "all", title: "", cards: allCards }];
+    const tabs = groups.heroes.map((h) => ({
+      id: h.id,
+      title: h.title,
+      cards: heroCards(h.locations, passport, progress),
+    }));
+    const library = heroCards(groups.library, passport, progress);
+    if (library.length)
+      tabs.push({
+        id: "library",
+        title: localized(groups.library[0]!, "title", locale),
+        cards: library,
+      });
+    return tabs;
+  }, [groups, allCards, passport, progress, locale]);
+  const [albumTab, setAlbumTab] = useState<string | null>(null);
+  const shownTab =
+    albumTabs.find((t) => t.id === albumTab) ??
+    albumTabs.find((t) => t.id === heroId) ??
+    albumTabs[0]!;
+  const heroCardsNow = albumTabs.find((t) => t.id === heroId)?.cards ?? allCards;
   const printer = usePrintCards();
   // Picture links are signed for 60 s only: fetch fresh ones when the map view opens late.
   useEffect(() => {
@@ -178,15 +236,32 @@ export function AdventureMapPage() {
     setProgress(readMapProgress());
   }, []);
   const active = useMemo(
-    () =>
-      data.locations
-        .filter((l) => l.status === "active")
-        .sort((a, b) => a.order_index - b.order_index),
-    [data.locations],
+    () => places.filter((l) => l.status === "active").sort((a, b) => a.order_index - b.order_index),
+    [places],
   );
-  const selected = data.locations.find((l) => l.id === selectedId) ?? null;
-  const count = active.filter((l) => passport[l.id]).length;
-  const rank = explorerRank(count);
+  const selected = places.find((l) => l.id === selectedId) ?? null;
+  // The counter shows the chosen hero's cards; the rank counts every card ever won.
+  const count = heroCardsNow.filter((c) => c.earnedAt).length;
+  const rank = explorerRank(allCards.filter((c) => c.earnedAt).length);
+  const focus = useMemo(() => {
+    const own = hero ? hero.locations : places;
+    return {
+      key: `${heroId ?? "all"}:${own.map((l) => `${l.x_percent},${l.y_percent}`).join(";")}`,
+      points: own.map((l) => ({ x: l.x_percent, y: l.y_percent })),
+    };
+  }, [hero, heroId, places]);
+
+  function chooseHero(id: string) {
+    if (id === heroId) return;
+    setHeroId(id);
+    writeHero(id);
+    // A new adventure starts fresh: no chosen place, no open panel.
+    setSelectedId(null);
+    setAnswer(null);
+    setTab("see");
+    sound.play("tick");
+    void navigate({ search: { hero: id }, replace: true, resetScroll: false });
+  }
   const next = active.find((l) => !passport[l.id]);
 
   useEffect(() => {
@@ -236,15 +311,10 @@ export function AdventureMapPage() {
       <Header />
       <main className="site-width adventure-map" dir={dir}>
         <div className="map-top">
-          <div>
-            <h1 className="map-title">
-              {view === "clock" ? clockCopy.game[locale] : ui.title[locale]}
-            </h1>
-            <p className="map-intro">
-              {view === "clock" ? clockCopy.intro[locale] : ui.intro[locale]}
-            </p>
-          </div>
-          <div className="map-top-actions">
+          <h1 className="map-title">
+            {view === "clock" ? clockCopy.game[locale] : ui.title[locale]}
+          </h1>
+          <div className="map-toolbar">
             <div className="view-switch" role="group" aria-label={clockCopy.viewSwitch[locale]}>
               <button
                 type="button"
@@ -259,42 +329,126 @@ export function AdventureMapPage() {
                 {clockCopy.mapView[locale]}
               </button>
             </div>
-            <button
-              type="button"
-              className="map-sound"
-              onClick={sound.toggle}
-              aria-pressed={!sound.muted}
-              aria-label={ui.sound[locale]}
-            >
-              {sound.muted ? <VolumeX /> : <Volume2 />}
-            </button>
-            <Sheet>
-              <SheetTrigger asChild>
-                <button type="button" className="passport-button" data-rank={rank}>
-                  <Stamp />
-                  <span>
-                    {clockCopy.album[locale]} · {count}/{active.length} {clockCopy.cards[locale]}
-                  </span>
-                  <span className="rank-badge" data-rank={rank}>
-                    {rankNames[rank][locale]}
-                  </span>
-                </button>
-              </SheetTrigger>
-              <SheetContent
-                side={dir === "rtl" ? "left" : "right"}
-                dir={dir}
-                className="passport-sheet hero-album-sheet w-full sm:max-w-xl"
+            <div className="map-toolbar-end">
+              <button
+                type="button"
+                className="map-sound"
+                onClick={sound.toggle}
+                aria-pressed={!sound.muted}
+                aria-label={ui.sound[locale]}
+                title={ui.sound[locale]}
               >
-                <SheetTitle className="passport-heading">{clockCopy.album[locale]}</SheetTitle>
-                <HeroAlbum cards={cards} locale={locale} rank={rank} onPrint={printer.print} />
-              </SheetContent>
-            </Sheet>
+                {sound.muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+              </button>
+              <Sheet onOpenChange={(open) => open && setAlbumTab(null)}>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    className="passport-button"
+                    data-rank={rank}
+                    aria-label={`${clockCopy.album[locale]} · ${count}/${heroCardsNow.length}`}
+                  >
+                    <Stamp aria-hidden />
+                    <span className="passport-button-label" aria-hidden>
+                      {clockCopy.album[locale]} ·{" "}
+                    </span>
+                    <span className="passport-button-count" aria-hidden>
+                      {count}/{heroCardsNow.length}
+                    </span>
+                  </button>
+                </SheetTrigger>
+                <SheetContent
+                  side={dir === "rtl" ? "left" : "right"}
+                  dir={dir}
+                  className="passport-sheet hero-album-sheet w-full sm:max-w-xl"
+                >
+                  <SheetTitle className="passport-heading">{clockCopy.album[locale]}</SheetTitle>
+                  {albumTabs.length > 1 && (
+                    <div
+                      className="album-tabs"
+                      role="tablist"
+                      aria-label={clockCopy.albumTabs[locale]}
+                    >
+                      {albumTabs.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="tab"
+                          id={`album-tab-${t.id}`}
+                          aria-selected={t.id === shownTab.id}
+                          aria-controls="album-panel"
+                          tabIndex={t.id === shownTab.id ? 0 : -1}
+                          onClick={() => setAlbumTab(t.id)}
+                          onKeyDown={(event) => {
+                            const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+                            if (!keys.includes(event.key)) return;
+                            event.preventDefault();
+                            const i = albumTabs.findIndex((x) => x.id === shownTab.id);
+                            const forward = (event.key === "ArrowLeft") === (dir === "rtl");
+                            const next =
+                              event.key === "Home"
+                                ? 0
+                                : event.key === "End"
+                                  ? albumTabs.length - 1
+                                  : (i + (forward ? 1 : -1) + albumTabs.length) % albumTabs.length;
+                            setAlbumTab(albumTabs[next]!.id);
+                            const parent = event.currentTarget.parentElement;
+                            window.requestAnimationFrame(() =>
+                              parent
+                                ?.querySelector<HTMLElement>(`#album-tab-${albumTabs[next]!.id}`)
+                                ?.focus(),
+                            );
+                          }}
+                        >
+                          <span className="album-tab-name">{t.title}</span>
+                          <small>
+                            {t.cards.filter((c) => c.earnedAt).length}/{t.cards.length}
+                          </small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div
+                    id="album-panel"
+                    role={albumTabs.length > 1 ? "tabpanel" : undefined}
+                    aria-labelledby={albumTabs.length > 1 ? `album-tab-${shownTab.id}` : undefined}
+                  >
+                    <HeroAlbum
+                      cards={shownTab.cards}
+                      locale={locale}
+                      rank={rank}
+                      onPrint={printer.print}
+                    />
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
 
+        {groups.heroes.length === 0 && (
+          <p className="map-intro">
+            {view === "clock" ? clockCopy.intro[locale] : ui.intro[locale]}
+          </p>
+        )}
+        {groups.heroes.length > 0 && (
+          <HeroPicker
+            heroes={groups.heroes}
+            soon={groups.soon}
+            selected={heroId}
+            locale={locale}
+            reduced={reduced}
+            hint={
+              view === "clock" ? clockCopy.heroHintClock[locale] : clockCopy.heroHintMap[locale]
+            }
+            onSelect={chooseHero}
+          />
+        )}
+
         {view === "clock" ? (
           <TimeClockGame
-            locations={data.locations}
+            key={heroId ?? "all"}
+            locations={places}
             passport={passport}
             progress={progress}
             locale={locale}
@@ -311,13 +465,14 @@ export function AdventureMapPage() {
                 <BigMap
                   imageKey={data.settings.map_image_url}
                   imageUrl={data.settings.map_image_display}
-                  locations={data.locations}
+                  locations={places}
                   passport={passport}
                   selectedId={selectedId}
                   nextId={next?.id}
                   path={data.settings.show_travel_path ? journeyPath(active) : ""}
                   locale={locale}
                   reduced={reduced}
+                  focus={focus}
                   onSelect={open}
                   onOpenScene={open}
                 />
@@ -466,7 +621,7 @@ export function AdventureMapPage() {
             </nav>
           </>
         )}
-        <PrintCards cards={cards} ids={printer.printing} locale={locale} />
+        <PrintCards cards={allCards} ids={printer.printing} locale={locale} />
       </main>
       <Footer />
     </>

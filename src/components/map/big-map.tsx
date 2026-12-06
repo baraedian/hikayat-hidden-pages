@@ -14,6 +14,7 @@ import {
   visiblePercent,
   ZOOM_STEPS,
   type LabelBox,
+  type PercentPoint,
 } from "@/lib/big-map";
 import { useImageMap, useRelativeZoom } from "./use-image-map";
 
@@ -112,7 +113,7 @@ export function BigMap({
   path,
   locale,
   reduced,
-
+  focus,
   onSelect,
   onOpenScene,
 }: {
@@ -127,11 +128,12 @@ export function BigMap({
   path: string;
   locale: Locale;
   reduced: boolean;
-
+  /** Places to show together (the chosen hero's); the map glides to them when `key` changes. */
+  focus?: { key: string; points: PercentPoint[] } | undefined;
   onSelect: (location: MapLocation) => void;
   onOpenScene: (location: MapLocation) => void;
 }) {
-  const { containerRef, ready, flyTo, reset, zoomBy, aspect } = useImageMap({
+  const { containerRef, ready, flyTo, fitTo, reset, zoomBy, aspect } = useImageMap({
     imageKey,
     imageUrl,
     reduced,
@@ -299,6 +301,16 @@ export function BigMap({
         );
     });
   }, [ready, sceneKey, active, locale]);
+
+  // A new hero: glide to its places (also once the map is ready).
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+  const focusKey = focus?.key;
+  useEffect(() => {
+    const current = focusRef.current;
+    if (!ready || !current || !current.points.length) return;
+    fitTo(current.points);
+  }, [ready, focusKey, fitTo]);
 
   // Fly to the selected place (pin tap, journey strip, scene tap).
   useEffect(() => {

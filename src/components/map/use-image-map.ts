@@ -3,6 +3,8 @@ import type * as Leaflet from "leaflet";
 import {
   DEFAULT_IMAGE_SIZE,
   FOCUS_STEPS,
+  fitView,
+  type PercentPoint,
   TAP_THRESHOLD,
   clampCenter,
   imageBounds,
@@ -210,6 +212,22 @@ export function useImageMap({
     [ready],
   );
 
+  /** Smoothly shows a group of places (x/y percent) with some room around them. */
+  const fitTo = useCallback(
+    (points: PercentPoint[]) => {
+      if (!ready) return;
+      const { map, size } = ready;
+      ready.refit();
+      const frame = map.getSize();
+      const view = fitView(points, { width: frame.x, height: frame.y }, size);
+      const zoom = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), view.zoom));
+      if (reducedRef.current)
+        map.setView([view.center.lat, view.center.lng], zoom, { animate: false });
+      else map.flyTo([view.center.lat, view.center.lng], zoom, { duration: 0.9 });
+    },
+    [ready],
+  );
+
   const reset = useCallback(() => {
     if (!ready) return;
     const { map, bounds } = ready;
@@ -225,7 +243,7 @@ export function useImageMap({
   );
 
   const aspect = picture ? picture.size.width / picture.size.height : 16 / 9;
-  return { containerRef, ready, flyTo, reset, zoomBy, aspect };
+  return { containerRef, ready, flyTo, fitTo, reset, zoomBy, aspect };
 }
 
 /** Follows the zoom (relative to "whole map") for React-rendered controls. */

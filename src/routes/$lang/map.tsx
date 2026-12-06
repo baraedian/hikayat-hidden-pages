@@ -3,6 +3,8 @@ import { metadata } from "@/lib/library";
 import { isLocale } from "@/lib/i18n";
 import { AdventureMapPage } from "@/components/map/adventure-map-page";
 import { adventureMapQuery } from "@/lib/map-queries";
+import { localizedLibraryQuery } from "@/lib/story-queries";
+import { heroSearch } from "@/lib/map-heroes";
 const titles = {
   ar: "ساعة الجد السحرية · خريطة المغامرات",
   fr: "L’horloge magique de grand-père · Carte d’aventure",
@@ -21,6 +23,17 @@ export const Route = createFileRoute("/$lang/map")({
       links: [{ rel: "canonical", href: `https://idir.world/${l}/map` }],
     };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(adventureMapQuery),
+  // ?hero=<storyId> opens the map on that story's adventure.
+  validateSearch: heroSearch,
+  loader: ({ context, params }) => {
+    const l = isLocale(params.lang) ? params.lang : "ar";
+    // Heroes come from published stories: the current language plus Arabic (not every
+    // story is translated yet).
+    return Promise.all([
+      context.queryClient.ensureQueryData(adventureMapQuery),
+      context.queryClient.ensureQueryData(localizedLibraryQuery(l)),
+      l === "ar" ? null : context.queryClient.ensureQueryData(localizedLibraryQuery("ar")),
+    ]);
+  },
   component: AdventureMapPage,
 });
