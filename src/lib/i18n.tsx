@@ -47,6 +47,7 @@ const dictionary: Record<string, [string, string]> = {
   "ابحث عن حكاية": ["Rechercher une histoire", "Search for a story"],
   "ابحث عن حكاية…": ["Rechercher une histoire…", "Search for a story…"],
   "كل الحكايات": ["Toutes les histoires", "All stories"],
+  "مكتبة الجد أزواو": ["La bibliothèque de grand-père Azwaw", "Grandfather Azwaw’s Library"],
   "لم نجد حكاية بهذا الاسم": ["Aucune histoire trouvée", "No matching stories"],
   "حكاياتنا الأولى في الطريق": [
     "Nos premières histoires arrivent bientôt",

@@ -362,25 +362,10 @@
 .library-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 24px;
   padding-block: 26px;
   border-bottom: 1px solid var(--border);
-}
-.search-field {
-  width: 330px;
-  position: relative;
-}
-.search-field input {
-  padding-inline-start: 46px;
-  background: var(--card);
-}
-.search-field svg {
-  position: absolute;
-  inset-inline-start: 15px;
-  top: 15px;
-  color: var(--muted-foreground);
-  width: 18px;
 }
 .filter-button {
   border-radius: 100px;
@@ -1856,6 +1841,18 @@ html[dir="ltr"] .intro-copy button svg:last-child {
     padding: 16px 48px 20px;
     border-top: 1px solid var(--border);
     background: var(--background);
+  }
+  .reader:not([data-force-mobile="true"])[data-mode="illustrated"] .reader-navigation-split .reader-navigation-center {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .reader:not([data-force-mobile="true"])[data-mode="illustrated"] .reader-navigation-split > button:first-child {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .reader:not([data-force-mobile="true"])[data-mode="illustrated"] .reader-navigation-split > button:last-child {
+    grid-column: 3;
+    grid-row: 2;
   }
   .reader:not([data-force-mobile="true"])[data-mode="illustrated"] .reader-navigation-split .reader-page-counter-full {
     display: none;

@@ -14,9 +14,11 @@
 
 # Current work
 
-- [ ] Add shared optional portrait artwork to illustrated pages and its protected administrator upload
-- [ ] Create the desktop/tablet split reader without changing the phone reader
-- [ ] Verify portrait fallback, media permissions, navigation, narration, and 375/768/1024/1440 layouts
+- [x] Add shared optional portrait artwork to illustrated pages and its protected administrator upload
+- [x] Create the desktop/tablet split reader without changing the phone reader
+- [x] Verify portrait fallback, media permissions, navigation, narration tests, and 375/768/1024/1440 layouts; no published narration track is available for live playback
+- [x] Remove the library search because the collection has only four stories
+- [x] Rename the second highlighted picture to “مكتبة الجد أزواو” with French and English translations
 
 - [x] Rebuild Adventure Map around uploaded artwork and database-backed locations, quizzes and hotspots
 - [x] Add protected map administration, image uploads, placement controls and admin-only footer access

@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Search, BookOpen, ArrowLeft, Sparkles, Bookmark } from "lucide-react";
+import { BookOpen, ArrowLeft, Sparkles, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { matchesStory } from "@/lib/library";
 import { localizedLibraryQuery } from "@/lib/story-queries";
 import { settingsQuery } from "@/lib/settings-query";
 import { useLanguage } from "@/lib/i18n";
@@ -18,7 +17,6 @@ export function LibraryPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const [category, setCategory] = useState("");
   const { data: stories } = useSuspenseQuery(localizedLibraryQuery(locale));
-  const [search, setSearch] = useState("");
   const [saved, setSaved] = useState<Record<string, number>>({});
   useEffect(() => {
     const next: Record<string, number> = {};
@@ -28,9 +26,7 @@ export function LibraryPage() {
     });
     setSaved(next);
   }, [stories, locale]);
-  const filtered = stories.filter(
-    (s) => matchesStory(s, search, "all", "all") && (!category || s.category_id === category),
-  );
+  const filtered = stories.filter((s) => !category || s.category_id === category);
   const continuing = stories.filter((s) => saved[s.id] !== undefined && (saved[s.id] ?? 0) < 100);
   return (
     <>
@@ -90,16 +86,6 @@ export function LibraryPage() {
           </section>
         )}
         <div className="library-toolbar" dir="ltr">
-          <label className="search-field" dir={dir}>
-            <span className="sr-only">{t("ابحث عن حكاية")}</span>
-            <Search />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("ابحث عن حكاية…")}
-              type="search"
-            />
-          </label>
           <div className="library-heading locale-fade" dir={dir} key={locale}>
             <h2 className="section-label">{t("مكتبة الحكايات")}</h2>
             <p className="text-xs text-muted-foreground mt-1">
@@ -123,12 +109,9 @@ export function LibraryPage() {
             <Button
               className="filter-button"
               variant="default"
-              onClick={() => {
-                setSearch("");
-                setCategory("");
-              }}
+              onClick={() => setCategory("")}
             >
-              {t("كل الحكايات")}
+              {t("مكتبة الجد أزواو")}
             </Button>
           </div>
         </div>
@@ -143,20 +126,12 @@ export function LibraryPage() {
             <div className="empty-emblem">
               <GeometricMark className="size-16" />
             </div>
-            <h3>
-              {stories.length ? t("لم نجد حكاية بهذا الاسم") : t("حكاياتنا الأولى في الطريق")}
-            </h3>
-            <p>
-              {stories.length
-                ? t("جرّب عنوانًا آخر أو اختر كل الحكايات.")
-                : t("نُحضّر الحكايات بعناية. ستظهر هنا عندما تصبح جاهزة للقراءة.")}
-            </p>
+            <h3>{stories.length ? t("لا توجد حكايات بعد") : t("حكاياتنا الأولى في الطريق")}</h3>
+            <p>{t("نُحضّر الحكايات بعناية. ستظهر هنا عندما تصبح جاهزة للقراءة.")}</p>
             {stories.length > 0 && (
               <Button
                 variant="link"
-                onClick={() => {
-                  setSearch("");
-                }}
+                onClick={() => setCategory("")}
               >
                 {t("عرض كل الحكايات")}
               </Button>
