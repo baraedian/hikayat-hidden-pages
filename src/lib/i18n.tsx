@@ -144,6 +144,7 @@ const dictionary: Record<string, [string, string]> = {
   "مسودة خاصة": ["Brouillon privé", "Private draft"],
   "مساحة صانع الحكايات": ["L’atelier des histoires", "Storymaker’s space"],
   "حكاية جديدة": ["Nouvelle histoire", "New story"],
+  "استيراد القصص": ["Importer des histoires", "Import stories"],
   خروج: ["Déconnexion", "Sign out"],
   "المسودات والرسوم غير المنشورة خاصة بالإدارة.": [
     "Les brouillons et illustrations non publiés restent privés.",

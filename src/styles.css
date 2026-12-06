@@ -2203,3 +2203,57 @@ html[dir="ltr"] .intro-copy button svg:last-child {
 .admin-map-board { border: 2px solid var(--map-gold); }
 .editor-map-pin { overflow: visible; background: none; border: 0; }
 .editor-map-pin-dot { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50% 50% 50% 4px; transform: translate(-50%, -100%) rotate(-45deg); transform-origin: 50% 50%; background: var(--map-crimson); border: 3px solid #fff; box-shadow: 0 3px 8px rgb(43 24 16 / 0.5); cursor: grab; }
+
+/* ───────────── Admin: import stories ───────────── */
+.story-import { display: grid; gap: 16px; margin-bottom: 28px; padding: 20px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); }
+.story-import-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.story-import-head h2 { font-size: 1.35rem; font-weight: 800; }
+.story-import-head p { color: var(--muted-foreground); max-width: 70ch; }
+.story-import-drop { display: grid; justify-items: center; gap: 12px; padding: 32px 16px; border: 2px dashed var(--border); border-radius: 18px; text-align: center; transition: background 160ms ease, border-color 160ms ease; }
+.story-import-drop[data-over="true"] { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 8%, transparent); }
+.story-import-drop > svg { width: 40px; height: 40px; color: var(--primary); }
+.story-import-help { display: grid; gap: 10px; }
+.story-import-help summary { font-weight: 800; cursor: pointer; }
+.story-import-help pre { overflow-x: auto; padding: 14px; border-radius: 12px; background: var(--muted); font-size: 12.5px; line-height: 1.55; text-align: left; }
+.story-import-help ul { display: grid; gap: 6px; padding-inline-start: 1.2em; list-style: disc; font-size: 14px; }
+.story-import-list { display: grid; gap: 16px; }
+.story-import-card { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); }
+.story-import-card[data-off="true"] { opacity: 0.6; }
+.story-import-card > header { display: flex; align-items: flex-start; gap: 12px; }
+.story-import-tick input { width: 22px; height: 22px; margin-top: 4px; accent-color: var(--primary); }
+.story-import-cover { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.story-import-titles { display: grid; gap: 2px; min-width: 0; }
+.story-import-titles p { display: flex; gap: 8px; align-items: baseline; }
+.story-import-lang { flex: 0 0 auto; padding: 1px 8px; border-radius: 999px; background: var(--muted); font-size: 11px; font-weight: 700; }
+.story-import-titles small { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.story-import-map { font-size: 14px; color: var(--link); }
+.story-import-warnings { display: grid; gap: 4px; font-size: 13.5px; }
+.story-import-warnings li { display: flex; gap: 6px; align-items: flex-start; color: color-mix(in oklab, #b45309 85%, var(--foreground)); }
+.story-import-warnings svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; }
+.story-import-progress { display: grid; gap: 4px; font-size: 13px; }
+.story-import-progress progress { width: 100%; height: 10px; accent-color: var(--primary); }
+.story-import-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: #15803d; }
+.story-import-done svg { width: 20px; height: 20px; }
+.story-import-pages { display: grid; gap: 6px; }
+.story-import-pages li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.story-import-grip { width: 18px; color: var(--muted-foreground); cursor: grab; }
+.story-import-number { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--muted); font-weight: 800; font-size: 13px; }
+.story-import-page-text { display: grid; min-width: 0; }
+.story-import-page-text strong, .story-import-page-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-import-page-text small { color: var(--muted-foreground); }
+.story-import-slot { display: grid; justify-items: center; gap: 3px; width: 120px; font-size: 11px; color: var(--muted-foreground); }
+.story-import-slot img, .story-import-empty { display: block; height: 52px; max-width: 100%; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; }
+.story-import-slot[data-slot="landscape"] img, .story-import-slot[data-slot="landscape"] .story-import-empty { aspect-ratio: 16 / 9; }
+.story-import-slot[data-slot="portrait"] img, .story-import-slot[data-slot="portrait"] .story-import-empty { aspect-ratio: 3 / 4; }
+.story-import-empty { background: repeating-linear-gradient(45deg, var(--muted), var(--muted) 6px, transparent 6px, transparent 12px); }
+.story-import-slot select { width: 100%; font-size: 11px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); unicode-bidi: plaintext; }
+.story-import-move { display: flex; flex-direction: column; }
+.story-import-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 720px) {
+  .story-import { padding: 14px; }
+  .story-import-pages li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .story-import-grip { display: none; }
+  .story-import-slot { width: 96px; }
+  .story-import-page-text { grid-column: 2 / -1; }
+  .story-import-move { flex-direction: row; grid-column: 1 / -1; justify-content: flex-end; }
+}

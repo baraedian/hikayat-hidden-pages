@@ -3,8 +3,8 @@ import { editionsFor } from "@/lib/editions";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
-import { Plus, Pencil, Eye, Trash2, LogOut, BookOpen, Map } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { Plus, Pencil, Eye, Trash2, LogOut, BookOpen, Map, FileArchive } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { adminQuery } from "@/lib/story-queries";
 import { deleteStory, saveStory } from "@/lib/stories.functions";
@@ -18,6 +18,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Header, Footer, LoadingState } from "@/components/library/shell";
+// The importer (and its zip library) only loads when the admin opens it.
+const StoryImporter = lazy(() => import("@/components/library/story-importer"));
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => metadata("إدارة المكتبة", "إدارة القصص والمسودات والرسوم."),
   loader: ({ context }) => context.queryClient.ensureQueryData(adminQuery),
@@ -34,6 +36,7 @@ function Admin() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [importing, setImporting] = useState(false);
   async function create() {
     setBusy(true);
     setError("");
@@ -109,6 +112,10 @@ function Admin() {
             <Button asChild variant="outline">
               <Link to="/admin/settings">{t("الإعدادات")}</Link>
             </Button>
+            <Button variant="outline" onClick={() => setImporting(true)} aria-expanded={importing}>
+              <FileArchive />
+              {t("استيراد القصص")}
+            </Button>
             <Button onClick={create} disabled={busy}>
               <Plus />
               {t("حكاية جديدة")}
@@ -128,6 +135,11 @@ function Admin() {
           </div>
         </div>
         <p className="notice mb-6">{t("المسودات والرسوم غير المنشورة خاصة بالإدارة.")}</p>
+        {importing && (
+          <Suspense fallback={<LoadingState />}>
+            <StoryImporter onClose={() => setImporting(false)} />
+          </Suspense>
+        )}
         {error && (
           <p role="alert" className="error-message">
             {error}
