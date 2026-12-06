@@ -13,6 +13,7 @@ import {
   Check,
   ChevronLeft,
   MapPin,
+  Minus,
   Plus,
   Save,
   Sparkles,
@@ -155,7 +156,25 @@ function PlacementBoard({
   onAddHotspot: (x: number, y: number) => void;
 }) {
   const board = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string | null } | null>(null);
+  // Same shape as on the website: the map uses the picture's own ratio, scenes are shown at 16:9.
+  const [mapRatio, setMapRatio] = useState(16 / 9);
+  const ratio = mode === "pin" ? mapRatio : 16 / 9;
+  const [zoom, setZoom] = useState(1);
+  function changeZoom(next: number) {
+    const box = scroller.current;
+    const value = Math.min(4, Math.max(1, Math.round(next * 100) / 100));
+    if (!box) return setZoom(value);
+    // Keep the centre of the view in place while zooming.
+    const cx = (box.scrollLeft + box.clientWidth / 2) / box.scrollWidth;
+    const cy = (box.scrollTop + box.clientHeight / 2) / box.scrollHeight;
+    setZoom(value);
+    requestAnimationFrame(() => {
+      box.scrollLeft = cx * box.scrollWidth - box.clientWidth / 2;
+      box.scrollTop = cy * box.scrollHeight - box.clientHeight / 2;
+    });
+  }
   const moved = useRef(false);
   const suppressClick = useRef(false);
   function move(event: ReactPointerEvent<HTMLDivElement>) {
@@ -182,65 +201,110 @@ function PlacementBoard({
     moved.current = false;
   }
   return (
-    <div
-      ref={board}
-      className="placement-board"
-      onPointerMove={move}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onClick={(event) => {
-        if (suppressClick.current || !board.current) return;
-        const point = pointFrom(event as unknown as ReactPointerEvent<HTMLElement>, board.current);
-        if (mode === "pin") onChange({ ...location, x_percent: point.x, y_percent: point.y });
-        else onAddHotspot(point.x, point.y);
-      }}
-    >
-      {image ? (
-        <img src={image} alt="مساحة تحديد الموضع" />
-      ) : (
-        <div className="artwork-placeholder">
-          <span>ارفع الصورة ثم اضغط لتحديد المواضع</span>
-        </div>
-      )}
-      {mode === "pin" ? (
+    <div className="placement-shell">
+      <div className="placement-zoom" role="group" aria-label="تكبير لوحة تحديد المواضع">
         <button
           type="button"
-          className="editor-pin"
-          style={{ left: `${location.x_percent}%`, top: `${location.y_percent}%` }}
-          aria-label="اسحب الدبوس لتحديد المكان"
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            drag.current = { id: null };
-            board.current?.setPointerCapture(e.pointerId);
+          onClick={() => changeZoom(zoom / 1.5)}
+          disabled={zoom <= 1}
+          aria-label="تصغير"
+        >
+          <Minus />
+        </button>
+        <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+        <button
+          type="button"
+          onClick={() => changeZoom(zoom * 1.5)}
+          disabled={zoom >= 4}
+          aria-label="تكبير"
+        >
+          <Plus />
+        </button>
+      </div>
+      <div
+        ref={scroller}
+        className="placement-board"
+        data-mode={mode}
+        style={{ aspectRatio: String(ratio) }}
+      >
+        <div
+          ref={board}
+          className="placement-surface"
+          style={{ width: `${zoom * 100}%`, aspectRatio: String(ratio) }}
+          onPointerMove={move}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClick={(event) => {
+            if (suppressClick.current || !board.current) return;
+            const point = pointFrom(
+              event as unknown as ReactPointerEvent<HTMLElement>,
+              board.current,
+            );
+            if (mode === "pin") onChange({ ...location, x_percent: point.x, y_percent: point.y });
+            else onAddHotspot(point.x, point.y);
           }}
         >
-          <MapPin />
-        </button>
-      ) : (
-        location.hotspots.map((hotspot, index) => (
-          <button
-            key={hotspot.id}
-            type="button"
-            className="editor-hotspot"
-            data-kind={hotspot.kind}
-            data-selected={selectedHotspot === hotspot.id}
-            style={{ left: `${hotspot.x_percent}%`, top: `${hotspot.y_percent}%` }}
-            aria-label={`نقطة ${index + 1}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectHotspot(hotspot.id);
-            }}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              drag.current = { id: hotspot.id };
-              onSelectHotspot(hotspot.id);
-              board.current?.setPointerCapture(e.pointerId);
-            }}
-          >
-            <Sparkles />
-          </button>
-        ))
-      )}
+          {image ? (
+            <img
+              src={image}
+              alt="مساحة تحديد الموضع"
+              draggable={false}
+              ref={(img) => {
+                if (img?.complete && img.naturalWidth)
+                  setMapRatio(img.naturalWidth / img.naturalHeight);
+              }}
+              onLoad={(event) => {
+                const img = event.currentTarget;
+                if (img.naturalWidth && img.naturalHeight)
+                  setMapRatio(img.naturalWidth / img.naturalHeight);
+              }}
+            />
+          ) : (
+            <div className="artwork-placeholder">
+              <span>ارفع الصورة ثم اضغط لتحديد المواضع</span>
+            </div>
+          )}
+          {mode === "pin" ? (
+            <button
+              type="button"
+              className="editor-pin"
+              style={{ left: `${location.x_percent}%`, top: `${location.y_percent}%` }}
+              aria-label="اسحب الدبوس لتحديد المكان"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                drag.current = { id: null };
+                board.current?.setPointerCapture(e.pointerId);
+              }}
+            >
+              <MapPin />
+            </button>
+          ) : (
+            location.hotspots.map((hotspot, index) => (
+              <button
+                key={hotspot.id}
+                type="button"
+                className="editor-hotspot"
+                data-kind={hotspot.kind}
+                data-selected={selectedHotspot === hotspot.id}
+                style={{ left: `${hotspot.x_percent}%`, top: `${hotspot.y_percent}%` }}
+                aria-label={`نقطة ${index + 1}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectHotspot(hotspot.id);
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  drag.current = { id: hotspot.id };
+                  onSelectHotspot(hotspot.id);
+                  board.current?.setPointerCapture(e.pointerId);
+                }}
+              >
+                <Sparkles />
+              </button>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }
