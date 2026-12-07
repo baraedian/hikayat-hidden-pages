@@ -25,6 +25,7 @@ import {
   placesForHero,
   readHero,
   writeHero,
+  settingsForHero,
 } from "@/lib/map-heroes";
 import {
   discoverHotspot,
@@ -173,8 +174,9 @@ export function AdventureMapPage() {
       groupByHero(
         data.locations,
         mergeStories(localStories, locale === "ar" ? localStories : arabicStories),
+        data.collections,
       ),
-    [data.locations, localStories, arabicStories, locale],
+    [data.locations, data.collections, localStories, arabicStories, locale],
   );
   const [heroId, setHeroId] = useState<string | null>(() =>
     pickHero(groups.heroes, search.hero, null),
@@ -189,6 +191,7 @@ export function AdventureMapPage() {
     [data.locations, groups, heroId],
   );
   const hero = groups.heroes.find((h) => h.id === heroId) ?? null;
+  const mapSettings = settingsForHero(data.settings, data.collections, heroId);
   const [passport, setPassport] = useState<Passport>({});
   const [progress, setProgress] = useState<MapProgress>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -463,13 +466,13 @@ export function AdventureMapPage() {
             <div className="map-layout" data-selected={!!selected}>
               <div className="map-frame">
                 <BigMap
-                  imageKey={data.settings.map_image_url}
-                  imageUrl={data.settings.map_image_display}
+                  imageKey={mapSettings.map_image_url}
+                  imageUrl={mapSettings.map_image_display}
                   locations={places}
                   passport={passport}
                   selectedId={selectedId}
                   nextId={next?.id}
-                  path={data.settings.show_travel_path ? journeyPath(active) : ""}
+                  path={mapSettings.show_travel_path ? journeyPath(active) : ""}
                   locale={locale}
                   reduced={reduced}
                   focus={focus}

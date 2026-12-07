@@ -6,6 +6,7 @@ import {
   hotspotSchema,
   locationSchema,
   settingsSchema,
+  collectionSchema,
   type AdventureMapData,
 } from "./adventure-map";
 
@@ -33,6 +34,7 @@ async function composeMap(client: Client): Promise<AdventureMapData> {
     { data: settingsRow, error: settingsError },
     { data: rows, error },
     { data: hotspotRows, error: hotspotError },
+    { data: collectionRows, error: collectionError },
   ] = await Promise.all([
     client
       .from("map_settings")
@@ -41,8 +43,9 @@ async function composeMap(client: Client): Promise<AdventureMapData> {
       .maybeSingle(),
     client.from("map_locations").select("*").order("order_index"),
     client.from("map_hotspots").select("*"),
+    client.from("map_collections").select("*"),
   ]);
-  if (settingsError || error || hotspotError) throw new Error("Unable to load adventure map");
+  if (settingsError || error || hotspotError || collectionError) throw new Error("Unable to load adventure map");
   const settings = settingsSchema.parse(settingsRow ?? {});
   const locations = await Promise.all(
     (rows ?? []).map(async (row) => ({
@@ -57,8 +60,24 @@ async function composeMap(client: Client): Promise<AdventureMapData> {
   return {
     settings: { ...settings, map_image_display: await artworkUrl(client, settings.map_image_url) },
     locations,
+    collections: await Promise.all((collectionRows ?? []).map(async (row) => ({
+      ...collectionSchema.parse(row),
+      picture_display: await artworkUrl(client, row.picture_url),
+      map_image_display: await artworkUrl(client, row.map_image_url),
+    }))),
   };
 }
+
+export const saveMapCollection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(collectionSchema)
+  .handler(async ({ context, data }) => {
+    await requireAdmin(context);
+    const { picture_display: _picture, map_image_display: _map, ...row } = data;
+    const { error } = await context.supabase.from("map_collections").upsert(row);
+    if (error) throw new Error("Unable to save story collection");
+    return { saved: true };
+  });
 
 export const getAdventureMap = createServerFn({ method: "GET" }).handler(async () =>
   composeMap(publicClient()),

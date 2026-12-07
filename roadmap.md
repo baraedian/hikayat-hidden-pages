@@ -14,6 +14,10 @@
 
 # Current work
 
+- [ ] Add administrator-managed story collections with choice pictures and separate map artwork
+- [ ] Keep the same clock with collection-specific stops and editable years
+- [ ] Verify saved collections, picture uploads, switching, and isolated progress
+
 - [x] Add shared optional portrait artwork to illustrated pages and its protected administrator upload
 - [x] Create the desktop/tablet split reader without changing the phone reader
 - [x] Verify portrait fallback, media permissions, navigation, narration tests, and 375/768/1024/1440 layouts; no published narration track is available for live playback

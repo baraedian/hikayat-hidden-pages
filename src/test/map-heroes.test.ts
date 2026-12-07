@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { emptyLocation, type MapLocation } from "@/lib/adventure-map";
+import { emptyLocation, collectionSchema, settingsSchema, type MapLocation } from "@/lib/adventure-map";
 import { clockStops, heroCards } from "@/lib/time-clock";
 import { fitView } from "@/lib/big-map";
 import {
@@ -11,6 +11,7 @@ import {
   placesForHero,
   readHero,
   writeHero,
+  settingsForHero,
   type HeroStory,
 } from "@/lib/map-heroes";
 
@@ -104,6 +105,31 @@ describe("grouping places by hero", () => {
 });
 
 describe("story titles per language", () => {
+  it("uses the administrator's collection picture and includes a saved collection without stops", () => {
+    const collection = collectionSchema.parse({ story_id: IDIR, picture_display: "custom-choice.png" });
+    const groups = groupByHero([], stories, [collection]);
+    expect(groups.heroes.map((h) => h.id)).toEqual([IDIR]);
+    expect(groups.heroes[0]?.picture).toBe("custom-choice.png");
+  });
+
+  it("keeps separate map pictures and travel path settings for each story", () => {
+    const base = settingsSchema.parse({ map_image_url: "shared.png" });
+    const collections = [
+      collectionSchema.parse({ story_id: IDIR, map_image_url: "idir.png", show_travel_path: false }),
+      collectionSchema.parse({ story_id: TIFA, map_image_url: "tifa.png" }),
+    ];
+    expect(settingsForHero(base, collections, IDIR).map_image_url).toBe("idir.png");
+    expect(settingsForHero(base, collections, IDIR).show_travel_path).toBe(false);
+    expect(settingsForHero(base, collections, TIFA).map_image_url).toBe("tifa.png");
+    expect(settingsForHero(base, collections, null).map_image_url).toBe("shared.png");
+  });
+
+  it("uses administrator clock years without changing another story's times", () => {
+    const groups = groupByHero([library, { ...rif, clock_year: 1947 }, fes], stories);
+    expect(clockStops(placesForHero(all, groups, IDIR)).map((s) => s.year)).toEqual([null, 1947]);
+    expect(clockStops(placesForHero(all, groups, TIFA)).map((s) => s.year)).toEqual([null, 1912]);
+  });
+
   it("prefers the current language and completes it with Arabic", () => {
     const merged = mergeStories(
       [{ id: IDIR, title: "Idir in the Rif", cover_url: "en.jpg" }],

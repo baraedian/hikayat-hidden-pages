@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      map_collections: {
+        Row: {
+          map_image_url: string
+          picture_url: string
+          show_travel_path: boolean
+          story_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          map_image_url?: string
+          picture_url?: string
+          show_travel_path?: boolean
+          story_id: string
+        }
+        Update: {
+          map_image_url?: string
+          picture_url?: string
+          show_travel_path?: boolean
+          story_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_collections_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: true
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       map_hotspots: {
         Row: {
           dialogue_ar: string
@@ -85,6 +115,7 @@ export type Database = {
       }
       map_locations: {
         Row: {
+          clock_year: number | null
           id: string
           order_index: number
           quiz_options: NonNullable<Json>
@@ -109,6 +140,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          clock_year?: number | null
           id: string
           order_index?: number
           quiz_options?: NonNullable<Json>
@@ -132,6 +164,7 @@ export type Database = {
           y_percent: number
         }
         Update: {
+          clock_year?: number | null
           id?: string
           order_index?: number
           quiz_options?: NonNullable<Json>

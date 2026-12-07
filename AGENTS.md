@@ -33,6 +33,8 @@ use the editor.
 
 ## Application architecture
 
+- Link adventure collections to existing story IDs with their own choice picture and map settings; retain globally unique stop IDs and explicit optional clock years. Why: one reusable clock supports separate story artwork, dates, and device-local rewards without copying manuscripts.
+
 - Render covers from untouched original private storage objects in a separate 3:4 frame; use unique upload paths, zero cover upload cache TTL, and fresh signed-URL cache revisions. Why: avoid lossy derivatives, intrinsic-ratio distortion, and stale replacement artwork without changing media access rules.
 
 - Store the manually supplied undiacritized text alongside legacy text in page JSON; never derive either version, and project both only from the selected edition to prevent draft leakage.

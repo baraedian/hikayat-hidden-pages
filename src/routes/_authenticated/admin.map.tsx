@@ -35,6 +35,7 @@ import {
   saveMapLocation,
   saveMapOrder,
   saveMapSettings,
+  saveMapCollection,
 } from "@/lib/map.functions";
 import {
   emptyHotspot,
@@ -43,6 +44,8 @@ import {
   type MapHotspot,
   type MapLocation,
   type MapSettings,
+  collectionSchema,
+  type MapCollection,
 } from "@/lib/adventure-map";
 
 export const Route = createFileRoute("/_authenticated/admin/map")({
@@ -336,11 +339,22 @@ function AdminMap() {
   const { data: stories } = useSuspenseQuery(adminQuery);
   const query = useQueryClient();
   const saveSettings = useServerFn(saveMapSettings);
+  const saveCollection = useServerFn(saveMapCollection);
   const saveLocation = useServerFn(saveMapLocation);
   const removeLocation = useServerFn(deleteMapLocation);
   const reorder = useServerFn(saveMapOrder);
   const [settings, setSettings] = useState<MapSettings>(data.settings);
+  const [collections, setCollections] = useState<MapCollection[]>(data.collections);
+  const [collectionId, setCollectionId] = useState("");
+  const [collection, setCollection] = useState<MapCollection | null>(null);
   const [locations, setLocations] = useState<MapLocation[]>(data.locations);
+  const currentMap = collection ?? settings;
+  const shownLocations = locations.filter((l) => !collectionId || l.story_id === collectionId);
+  function chooseCollection(id: string) {
+    setCollectionId(id);
+    setCollection(id ? structuredClone(collections.find((c) => c.story_id === id) ?? collectionSchema.parse({ story_id: id })) : null);
+    setDraft(null);
+  }
   const [draft, setDraft] = useState<MapLocation | null>(null);
   const [locale, setLocale] = useState<Locale>("ar");
   const [hotspotId, setHotspotId] = useState<string | null>(null);
@@ -351,11 +365,13 @@ function AdminMap() {
     const fresh = await query.fetchQuery(adventureMapQuery);
     setLocations(fresh.locations);
     setSettings(fresh.settings);
+    setCollections(fresh.collections);
   }
   async function persistSettings() {
     setBusy(true);
     try {
-      await saveSettings({ data: settings });
+      if (collection) await saveCollection({ data: collection });
+      else await saveSettings({ data: settings });
       await refresh();
       toast.success("تم حفظ إعدادات الخريطة.");
     } catch {
@@ -389,16 +405,16 @@ function AdminMap() {
     }
   }
   async function moveLocation(id: string, offset: number) {
-    const index = locations.findIndex((l) => l.id === id);
+    const index = shownLocations.findIndex((l) => l.id === id);
     const target = index + offset;
-    if (index < 0 || target < 0 || target >= locations.length) return;
-    const next = [...locations];
+    if (index < 0 || target < 0 || target >= shownLocations.length) return;
+    const next = [...shownLocations];
     const current = next[index];
     const swap = next[target];
     if (!current || !swap) return;
     next[index] = { ...swap, order_index: index + 1 };
     next[target] = { ...current, order_index: target + 1 };
-    setLocations(next);
+    setLocations((rows) => rows.map((row) => next.find((l) => l.id === row.id) ?? row));
     try {
       await reorder({ data: { ids: next.map((l) => l.id) } });
       await refresh();
@@ -480,6 +496,21 @@ function AdminMap() {
         </aside>
 
         <section className="map-admin-section">
+          <label className="form-field">
+            مجموعة المغامرة · Adventure collection
+            <select value={collectionId} onChange={(e) => chooseCollection(e.target.value)}>
+              <option value="">الخريطة المشتركة · Shared map</option>
+              {stories.map((story) => <option key={story.id} value={story.id}>{story.title || "قصة بلا عنوان"}</option>)}
+            </select>
+          </label>
+          {collection && <AssetUpload
+            key={`picture-${collectionId}`}
+            label="صورة اختيار القصة · Collection picture"
+            value={collection.picture_url}
+            display={collection.picture_display}
+            folder={`collections/${collectionId}/choice`}
+            onChange={(path, preview) => setCollection({ ...collection, picture_url: path, picture_display: preview })}
+          />}
           <div>
             <h2>صورة الخريطة ومسار الرحلة</h2>
             <p>الصورة الأصلية محفوظة بخصوصية وتظهر للزوار برابط مؤقت.</p>
@@ -489,20 +520,21 @@ function AdminMap() {
             </p>
           </div>
           <AssetUpload
+            key={`map-${collectionId}`}
             label="رفع أو استبدال صورة الخريطة"
-            value={settings.map_image_url}
-            display={settings.map_image_display}
-            folder="map"
+            value={currentMap.map_image_url}
+            display={currentMap.map_image_display}
+            folder={collectionId ? `collections/${collectionId}/map` : "map"}
             warnLarge
             onChange={(path, preview) =>
-              setSettings({ ...settings, map_image_url: path, map_image_display: preview })
+              collection ? setCollection({ ...collection, map_image_url: path, map_image_display: preview }) : setSettings({ ...settings, map_image_url: path, map_image_display: preview })
             }
           />
           <label className="map-toggle">
             <input
               type="checkbox"
-              checked={settings.show_travel_path}
-              onChange={(e) => setSettings({ ...settings, show_travel_path: e.target.checked })}
+              checked={currentMap.show_travel_path}
+              onChange={(e) => collection ? setCollection({ ...collection, show_travel_path: e.target.checked }) : setSettings({ ...settings, show_travel_path: e.target.checked })}
             />{" "}
             إظهار خط الرحلة الذهبي
           </label>
@@ -522,8 +554,9 @@ function AdminMap() {
               onClick={() => {
                 const location = emptyLocation(
                   `place-${crypto.randomUUID()}`,
-                  locations.length + 1,
+                  shownLocations.length + 1,
                 );
+                location.story_id = collectionId || null;
                 setLocations([...locations, location]);
                 edit(location);
               }}
@@ -533,7 +566,7 @@ function AdminMap() {
             </Button>
           </div>
           <div className="location-admin-list">
-            {locations.map((location, index) => (
+            {shownLocations.map((location, index) => (
               <article key={location.id} className="location-admin-row">
                 <span className="location-order">{index + 1}</span>
                 <div>
@@ -557,7 +590,7 @@ function AdminMap() {
                     variant="ghost"
                     size="icon"
                     aria-label="تحريك لأسفل"
-                    disabled={index === locations.length - 1}
+                    disabled={index === shownLocations.length - 1}
                     onClick={() => moveLocation(location.id, 1)}
                   >
                     <ArrowDown />
@@ -626,6 +659,11 @@ function AdminMap() {
                 />
               </label>
               <label className="form-field">
+                سنة الساعة · Clock year
+                <input type="number" min="1" max="9999" step="1" value={draft.clock_year ?? ""}
+                  onChange={(e) => setDraft({ ...draft, clock_year: e.target.value ? Number(e.target.value) : null })} />
+              </label>
+              <label className="form-field">
                 اسم الختم · {languageNames[locale]}
                 <input
                   dir={direction(locale)}
@@ -653,12 +691,12 @@ function AdminMap() {
               الشاشة.
             </p>
             <MapPinBoard
-              imageKey={settings.map_image_url}
-              imageUrl={settings.map_image_display}
+              imageKey={currentMap.map_image_url}
+              imageUrl={currentMap.map_image_display}
               x={draft.x_percent}
               y={draft.y_percent}
               others={locations
-                .filter((l) => l.id !== draft.id)
+                .filter((l) => l.id !== draft.id && l.story_id === draft.story_id)
                 .map((l) => ({ id: l.id, x: l.x_percent, y: l.y_percent }))}
               onChange={(x, y) => setDraft({ ...draft, x_percent: x, y_percent: y })}
             />

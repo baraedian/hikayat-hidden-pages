@@ -34,7 +34,7 @@ export function clockStops(locations: MapLocation[]): ClockStop[] {
   const withYear = locations.map((location) => ({
     location,
     year:
-      parseYear(location.subtitle_ar) ??
+      location.clock_year ?? parseYear(location.subtitle_ar) ??
       parseYear(location.subtitle_fr) ??
       parseYear(location.subtitle_en),
   }));
@@ -43,7 +43,7 @@ export function clockStops(locations: MapLocation[]): ClockStop[] {
     .sort((a, b) => a.location.order_index - b.location.order_index);
   const dated = withYear
     .filter((s) => s.year !== null)
-    .sort((a, b) => a.year! - b.year! || a.location.order_index - b.location.order_index);
+    .sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || a.location.order_index - b.location.order_index);
   const ordered = [...present, ...dated];
   const step = ordered.length ? 360 / ordered.length : 0;
   return ordered.map((s, index) => ({ ...s, angle: index * step, index }));

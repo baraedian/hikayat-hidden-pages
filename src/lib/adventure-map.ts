@@ -55,6 +55,7 @@ export const locationSchema = z.object({
   scene_image_url: z.string().default(""),
   scene_image_display: z.string().default(""),
   story_id: z.string().uuid().nullable(),
+  clock_year: z.number().int().min(1).max(9999).nullable().default(null),
   quiz_question_ar: z.string().default(""),
   quiz_question_fr: z.string().default(""),
   quiz_question_en: z.string().default(""),
@@ -70,9 +71,20 @@ export const settingsSchema = z.object({
 });
 export type MapSettings = z.infer<typeof settingsSchema>;
 
+export const collectionSchema = z.object({
+  story_id: z.string().uuid(),
+  picture_url: z.string().default(""),
+  picture_display: z.string().default(""),
+  map_image_url: z.string().default(""),
+  map_image_display: z.string().default(""),
+  show_travel_path: z.boolean().default(true),
+});
+export type MapCollection = z.infer<typeof collectionSchema>;
+
 export interface AdventureMapData {
   settings: MapSettings;
   locations: MapLocation[];
+  collections: MapCollection[];
 }
 
 export type LocalizedField =

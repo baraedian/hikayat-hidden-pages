@@ -4,7 +4,7 @@
  * map then show only that hero's places plus the library (the present-day starting point).
  * Pure functions only; the chosen hero is remembered in localStorage.
  */
-import type { MapLocation } from "./adventure-map";
+import type { MapLocation, MapCollection, MapSettings } from "./adventure-map";
 import { parseYear } from "./time-clock";
 
 export interface HeroStory {
@@ -31,7 +31,7 @@ export interface HeroGroups {
 }
 
 const yearOf = (l: MapLocation) =>
-  parseYear(l.subtitle_ar) ?? parseYear(l.subtitle_fr) ?? parseYear(l.subtitle_en);
+  l.clock_year ?? parseYear(l.subtitle_ar) ?? parseYear(l.subtitle_fr) ?? parseYear(l.subtitle_en);
 
 /**
  * Published stories in the current language, completed with the Arabic list (a story may
@@ -55,18 +55,19 @@ export function mergeStories(local: HeroStory[], arabic: HeroStory[]): HeroStory
 }
 
 /** Groups the map's places by hero. `stories` must be in "most recent first" order. */
-export function groupByHero(locations: MapLocation[], stories: HeroStory[]): HeroGroups {
+export function groupByHero(locations: MapLocation[], stories: HeroStory[], collections: MapCollection[] = []): HeroGroups {
   const sorted = [...locations].sort((a, b) => a.order_index - b.order_index);
   const published = new Set(stories.map((s) => s.id));
   const heroes: MapHero[] = [];
   for (const story of stories) {
     const own = sorted.filter((l) => l.story_id === story.id);
-    if (!own.length) continue;
+    const collection = collections.find((c) => c.story_id === story.id);
+    if (!own.length && !collection) continue;
     const first = own.find((l) => l.stamp_image_display) ?? own.find((l) => l.scene_image_display);
     heroes.push({
       id: story.id,
       title: story.title,
-      picture: story.cover_url || first?.stamp_image_display || first?.scene_image_display || "",
+      picture: collection?.picture_display || story.cover_url || first?.stamp_image_display || first?.scene_image_display || "",
       locations: own,
     });
   }
@@ -106,12 +107,22 @@ export function pickHero(
   stored: string | null | undefined,
 ): string | null {
   const ok = (id: string | null | undefined) => !!id && heroes.some((h) => h.id === id);
-  if (ok(param)) return param!;
-  if (ok(stored)) return stored!;
+  if (param && ok(param)) return param;
+  if (stored && ok(stored)) return stored;
   return heroes[0]?.id ?? null;
 }
 
 export const HERO_KEY = "idir:map-hero:v1";
+
+/** An explicit collection uses its own map, even while artwork is still missing. */
+export function settingsForHero(settings: MapSettings, collections: MapCollection[], heroId: string | null): MapSettings {
+  const collection = collections.find((c) => c.story_id === heroId);
+  return collection ? {
+    map_image_url: collection.map_image_url,
+    map_image_display: collection.map_image_display,
+    show_travel_path: collection.show_travel_path,
+  } : settings;
+}
 
 export function readHero(): string | null {
   try {

@@ -64,6 +64,13 @@
       "when": 1796476789569,
       "tag": "0008_add_shared_portrait_page_artwork",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796604757540,
+      "tag": "0009_story_adventure_collections",
+      "breakpoints": true
     }
   ]
 }
