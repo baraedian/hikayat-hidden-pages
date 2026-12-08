@@ -31,11 +31,48 @@ const dictionary: Record<string, [string, string]> = {
     "Du Maroc à l’imagination des enfants",
     "From Morocco to young imaginations",
   ],
+  "مقدمة الصفحة الرئيسية": ["Présentation de l’accueil", "Homepage introduction"],
+  "عرض شرائح": ["carrousel", "carousel"],
+  "مغامرات سحرية عبر الزمن": [
+    "Aventures magiques à travers le temps",
+    "Magical Time-Travel Adventures",
+  ],
+  "كل مغامرة تفتح باباً جديداً": [
+    "Chaque aventure ouvre une nouvelle porte",
+    "Every adventure opens a new door",
+  ],
+  "انضم إلى إيدير وإيتري وتيفا في مكتبة الجد أزواو، حيث تفتح ساعة سحرية أبواباً لا تُنسى من تاريخ المغرب.":
+    [
+      "Rejoignez Idir, Itri et Tifa dans la bibliothèque de Grand-père Azwaou, où une horloge magique ouvre des pages inoubliables de l'histoire du Maroc.",
+      "Join Idir, Itri, and Tifa in Grandfather Azwaw’s library, where a magical clock unlocks unforgettable chapters of Morocco’s history.",
+    ],
+  "تصفح المكتبة": ["Parcourir la bibliothèque", "Browse the Library"],
+  "رحلة تفاعلية": ["Voyage interactif", "Interactive Journey"],
+  "سافر عبر تاريخ المغرب على خريطة المغامرات": [
+    "Voyagez à travers l'histoire du Maroc sur la Carte d'Aventure",
+    "Travel across Morocco’s history on the Adventure Map",
+  ],
+  "رافق إيدير وإيتري وتيفا من مدينة إلى أخرى، واجمع الأختام التاريخية، وأكمل المهام التفاعلية في كل محطة.":
+    [
+      "Suivez Idir, Itri et Tifa de ville en ville, débloquez des tampons historiques et accomplissez des missions interactives.",
+      "Follow Idir, Itri, and Tifa from city to city, unlock historical stamps, and complete interactive missions along the way.",
+    ],
+  "افتح خريطة المغامرات": ["Ouvrir la Carte d'Aventure", "Open Adventure Map"],
+  "الشريحة السابقة": ["Diapositive précédente", "Previous slide"],
+  "الشريحة التالية": ["Diapositive suivante", "Next slide"],
+  "شرائح المقدمة": ["Diapositives de présentation", "Introduction slides"],
+  "اذهب إلى الشريحة": ["Aller à la diapositive", "Go to slide"],
+  "تعذّر تحميل صورة الخريطة": [
+    "Impossible de charger l’image de la carte",
+    "Could not load the map image",
+  ],
+  المغرب: ["Maroc", "Morocco"],
+  الريف: ["Rif", "Rif"],
   "لكل مغامرة": ["Chaque aventure", "Every adventure"],
   "بابٌ جديد": ["ouvre une nouvelle porte", "opens a new door"],
-  "حكايات تجمع إيدير وأبور وإيتري وتيفا في عالمٍ من الفضول والصداقة، حيث تبدأ المغامرة بصفحة.": [
-    "Retrouve Idir, Abour, Itri et Tifa dans un monde de curiosité et d’amitié. L’aventure commence à la première page.",
-    "Join Idir, Abour, Itri and Tifa in a world of curiosity and friendship, where adventure begins with a page.",
+  "انضم إلى إيدير وإيتري وتيفا في مغامرات عبر تاريخ المغرب، حيث تبدأ كل رحلة بفتح صفحة جديدة.": [
+    "Rejoignez Idir, Itri et Tifa dans des aventures à travers l'histoire du Maroc, où chaque voyage commence au fil des pages.",
+    "Join Idir, Itri, and Tifa on time-traveling adventures through Morocco’s history, where every story begins with a turn of the page.",
   ],
   "اكتشف الحكايات": ["Découvrir les histoires", "Explore stories"],
   "تابع القراءة": ["Continuer la lecture", "Continue reading"],
@@ -47,7 +84,7 @@ const dictionary: Record<string, [string, string]> = {
   "ابحث عن حكاية": ["Rechercher une histoire", "Search for a story"],
   "ابحث عن حكاية…": ["Rechercher une histoire…", "Search for a story…"],
   "كل الحكايات": ["Toutes les histoires", "All stories"],
-  "مكتبة الجد أزواو": ["La bibliothèque de grand-père Azwaw", "Grandfather Azwaw’s Library"],
+  "مكتبة الجد أزواو": ["La bibliothèque du grand-père Azwaw", "Grandfather Azwaw's Library"],
   "لم نجد حكاية بهذا الاسم": ["Aucune histoire trouvée", "No matching stories"],
   "حكاياتنا الأولى في الطريق": [
     "Nos premières histoires arrivent bientôt",

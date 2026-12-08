@@ -7,7 +7,7 @@ import {
   switchPosition,
 } from "@/lib/editions";
 import { storySchema, editionSchema, matchesStory } from "@/lib/library";
-import { direction, rememberLanguage } from "@/lib/i18n";
+import { direction, rememberLanguage, translate } from "@/lib/i18n";
 import { initialPosition, savePosition, readPosition } from "@/lib/progress";
 import { swipeStep, pageProgress, arrowKeyStep } from "@/lib/reader-presentation";
 const story = storySchema.parse({
@@ -104,6 +104,34 @@ describe("Multilingual business rules", () => {
     rememberLanguage("en", true);
     expect(localStorage.getItem("idir:language")).toBe("fr");
     expect(localStorage.getItem("idir:admin-language")).toBe("en");
+  });
+  it("translates Grandpa Azwaw's library title for each locale", () => {
+    expect(translate("مكتبة الجد أزواو", "ar")).toBe("مكتبة الجد أزواو");
+    expect(translate("مكتبة الجد أزواو", "fr")).toBe("La bibliothèque du grand-père Azwaw");
+    expect(translate("مكتبة الجد أزواو", "en")).toBe("Grandfather Azwaw's Library");
+  });
+  it("translates both hero carousel slides for every locale", () => {
+    expect(translate("كل مغامرة تفتح باباً جديداً", "ar")).toBe("كل مغامرة تفتح باباً جديداً");
+    expect(translate("كل مغامرة تفتح باباً جديداً", "fr")).toBe(
+      "Chaque aventure ouvre une nouvelle porte",
+    );
+    expect(translate("كل مغامرة تفتح باباً جديداً", "en")).toBe("Every adventure opens a new door");
+    expect(
+      translate(
+        "انضم إلى إيدير وإيتري وتيفا في مكتبة الجد أزواو، حيث تفتح ساعة سحرية أبواباً لا تُنسى من تاريخ المغرب.",
+        "en",
+      ),
+    ).toBe(
+      "Join Idir, Itri, and Tifa in Grandfather Azwaw’s library, where a magical clock unlocks unforgettable chapters of Morocco’s history.",
+    );
+    expect(
+      translate(
+        "رافق إيدير وإيتري وتيفا من مدينة إلى أخرى، واجمع الأختام التاريخية، وأكمل المهام التفاعلية في كل محطة.",
+        "fr",
+      ),
+    ).toBe(
+      "Suivez Idir, Itri et Tifa de ville en ville, débloquez des tampons historiques et accomplissez des missions interactives.",
+    );
   });
   it("keeps Arabic RTL and French and English LTR with direction-aware swipes", () => {
     expect(direction("ar")).toBe("rtl");

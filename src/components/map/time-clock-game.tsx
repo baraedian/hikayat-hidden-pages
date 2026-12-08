@@ -16,8 +16,10 @@ export function TimeClockGame({
   locale,
   dir,
   reduced,
+  selectedStopId,
   onFind,
   onWin,
+  onSelectStop,
   onSound,
 }: {
   locations: MapLocation[];
@@ -26,8 +28,10 @@ export function TimeClockGame({
   locale: Locale;
   dir: string;
   reduced: boolean;
+  selectedStopId: string | null;
   onFind: (location: MapLocation, hotspotId: string) => void;
   onWin: (location: MapLocation) => void;
+  onSelectStop: (location: MapLocation) => void;
   onSound: (kind: SoundKind) => void;
 }) {
   const stops = useMemo(() => clockStops(locations), [locations]);
@@ -42,6 +46,14 @@ export function TimeClockGame({
   const travelRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
   const chosen = useRef(false);
+
+  useEffect(() => {
+    if (!selectedStopId) return;
+    const stopIndex = stops.findIndex((item) => item.location.id === selectedStopId);
+    if (stopIndex < 0) return;
+    chosen.current = true;
+    setSelected(stopIndex);
+  }, [selectedStopId, stops]);
 
   // Start on the first open stop without a hero card (once progress has loaded).
   useEffect(() => {
@@ -122,6 +134,8 @@ export function TimeClockGame({
           onSelect={(index) => {
             chosen.current = true;
             setSelected(index);
+            const location = stops[index]?.location;
+            if (location) onSelectStop(location);
           }}
         />
       </div>

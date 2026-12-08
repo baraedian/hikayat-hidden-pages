@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { BookOpen, Check, Clock3, Map as MapIcon, LockKeyhole, Stamp, Star, X } from "lucide-react";
+import { BookOpen, Check, Clock3, Map as MapIcon, LockKeyhole, Stamp, Star } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage, type Locale } from "@/lib/i18n";
 import { Header, Footer } from "@/components/library/shell";
@@ -33,12 +33,12 @@ import {
 import { Scene, useReducedMotion } from "./scene";
 import { BigMap } from "./big-map";
 import { useSound } from "./sound";
-import { clockCopy, formatDate } from "./clock-copy";
+import { clockCopy, formatDate, yearLabel } from "./clock-copy";
 import { TimeClockGame } from "./time-clock-game";
 import { HeroAlbum, PrintCards } from "./hero-cards";
 import { usePrintCards } from "./use-print-cards";
 import { HeroPicker } from "./hero-picker";
-import { findSecret, heroCards } from "@/lib/time-clock";
+import { findSecret, heroCards, parseYear } from "@/lib/time-clock";
 
 const ui = {
   title: { ar: "خريطة المغامرات", fr: "Carte d’aventure", en: "Adventure Map" },
@@ -95,6 +95,11 @@ const ui = {
     en: "Pick a place on the map to start",
   },
   journey: { ar: "محطات الرحلة", fr: "Étapes du voyage", en: "Journey stops" },
+  stop: { ar: "المحطة", fr: "Étape", en: "Stop" },
+  region: { ar: "المنطقة", fr: "Région", en: "Region" },
+  era: { ar: "الزمن", fr: "Époque", en: "Era" },
+  yearEra: { ar: "م", fr: "ap. J.-C.", en: "CE" },
+  didYouKnow: { ar: "هل تعلم؟", fr: "Le savais-tu ?", en: "Did you know?" },
   bonus: { ar: "نجمة الأسرار الذهبية", fr: "Étoile dorée des secrets", en: "Golden secrets star" },
 } satisfies Record<string, Tr>;
 
@@ -232,6 +237,19 @@ export function AdventureMapPage() {
     [places],
   );
   const selected = places.find((l) => l.id === selectedId) ?? null;
+  const selectedSubtitle = selected ? localized(selected, "subtitle", locale) : "";
+  const selectedYear = selected ? (selected.clock_year ?? parseYear(selectedSubtitle)) : null;
+  const selectedStep = selected
+    ? active.findIndex((location) => location.id === selected.id) + 1
+    : 0;
+  const selectedFact = selected
+    ? selected.hotspots.find(
+        (hotspot) =>
+          hotspot.kind === "fact" &&
+          (progress[selected.id]?.found ?? []).includes(hotspot.id) &&
+          localized(hotspot, "fact", locale).trim(),
+      )
+    : null;
   // The counter shows the chosen hero's cards; the rank counts every card ever won.
   const count = heroCardsNow.filter((c) => c.earnedAt).length;
   const rank = explorerRank(allCards.filter((c) => c.earnedAt).length);
@@ -265,15 +283,6 @@ export function AdventureMapPage() {
     setView("map");
   }
   const next = active.find((l) => !passport[l.id]);
-
-  useEffect(() => {
-    if (!selected) return;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedId(null);
-    };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  }, [selected]);
 
   function open(location: MapLocation) {
     setSelectedId(location.id);
@@ -453,13 +462,19 @@ export function AdventureMapPage() {
             locale={locale}
             dir={dir}
             reduced={reduced}
+            selectedStopId={selectedId}
             onFind={findInClock}
             onWin={winInClock}
+            onSelectStop={(location) => {
+              setSelectedId(location.id);
+              setTab("see");
+              setAnswer(null);
+            }}
             onSound={sound.play}
           />
         ) : (
           <>
-            <div className="map-layout" data-selected={!!selected}>
+            <div className="map-layout">
               <div className="map-frame">
                 <BigMap
                   imageKey={mapSettings.map_image_url}
@@ -476,123 +491,153 @@ export function AdventureMapPage() {
                   onOpenScene={open}
                 />
               </div>
-
-              {selected ? (
-                <section
-                  className="mission-panel"
-                  aria-label={localized(selected, "title", locale)}
+            </div>
+            <Sheet
+              open={!!selected}
+              onOpenChange={(open) => {
+                if (!open) setSelectedId(null);
+              }}
+            >
+              {selected && (
+                <SheetContent
+                  side={dir === "rtl" ? "left" : "right"}
+                  dir={dir}
+                  className="map-location-sheet w-full sm:max-w-[460px]"
+                  overlayClassName="map-location-overlay"
+                  closeLabel={ui.close[locale]}
                 >
-                  <div className="mission-head">
-                    <div>
-                      <h2>{localized(selected, "title", locale)}</h2>
-                      <p className="passport-era">{localized(selected, "subtitle", locale)}</p>
+                  <section
+                    className="mission-panel location-card"
+                    aria-label={localized(selected, "title", locale)}
+                  >
+                    <div className="mission-head">
+                      <SheetTitle className="location-card-title">
+                        {localized(selected, "title", locale)}
+                      </SheetTitle>
                     </div>
-                    <button
-                      type="button"
-                      className="map-sound"
-                      onClick={() => setSelectedId(null)}
-                      aria-label={ui.close[locale]}
-                    >
-                      <X />
-                    </button>
-                  </div>
-                  <div className="mission-tabs" role="tablist">
-                    {(["see", "quiz", "seal"] as const).map((key) => (
-                      <button
-                        key={key}
-                        role="tab"
-                        type="button"
-                        aria-selected={tab === key}
-                        onClick={() => setTab(key)}
-                      >
-                        {ui[key][locale]}
-                      </button>
-                    ))}
-                  </div>
-                  {tab === "see" && (
-                    <div>
-                      <p className="map-hint">{ui.tapHot[locale]}</p>
-                      <Scene
-                        key={selected.id}
-                        location={selected}
-                        locale={locale}
-                        progress={progress}
-                        onDiscover={(id) => discover(selected.id, id)}
-                        onComplete={() => sound.play("chime")}
-                        onSound={() => sound.play("tick")}
-                      />
-                    </div>
-                  )}
-                  {tab === "quiz" && (
-                    <div className="quiz">
-                      <p className="quiz-question">
-                        {localized(selected, "quiz_question", locale)}
-                      </p>
-                      <div className="quiz-options">
-                        {selected.quiz_options.map((option) => (
-                          <button
-                            key={option.id}
-                            type="button"
-                            className="quiz-option"
-                            data-state={
-                              answer?.id === option.id ? (answer.ok ? "right" : "wrong") : undefined
-                            }
-                            onClick={() => choose(selected, option.id, option.is_correct)}
-                          >
-                            {option[`text_${locale}`] || option.text_ar}
-                            {answer?.id === option.id && answer.ok && <Check />}
-                          </button>
-                        ))}
-                      </div>
-                      {answer && (
-                        <p className="quiz-feedback" role="status" data-ok={answer.ok}>
-                          {answer.ok ? ui.right[locale] : ui.wrong[locale]}
-                        </p>
+                    <div className="location-card-meta">
+                      <span className="location-step">
+                        {ui.stop[locale]} {selectedStep}
+                      </span>
+                      {selectedYear !== null && (
+                        <span className="location-year">
+                          {ui.era[locale]} · {yearLabel(selectedYear, locale)} {ui.yearEra[locale]}
+                        </span>
                       )}
-                      {burst > 0 && answer?.ok && !reduced && (
-                        <div className="confetti" key={burst} aria-hidden>
-                          {Array.from({ length: 24 }, (_, i) => (
-                            <span key={i} style={{ "--i": i } as CSSProperties}>
-                              <Star />
-                            </span>
+                    </div>
+                    {selectedSubtitle && (
+                      <p className="location-region">
+                        <strong>{ui.region[locale]}:</strong> {selectedSubtitle}
+                      </p>
+                    )}
+                    {selectedFact && (
+                      <aside className="location-fact">
+                        <strong>{ui.didYouKnow[locale]}</strong>
+                        <p>{localized(selectedFact, "fact", locale)}</p>
+                      </aside>
+                    )}
+                    {selected.story_id && (
+                      <Link
+                        to="/$lang/stories/$id"
+                        params={{ lang: locale, id: selected.story_id }}
+                        className="map-read location-story-link"
+                      >
+                        <BookOpen />
+                        {ui.read[locale]}
+                      </Link>
+                    )}
+                    <div className="mission-tabs" role="tablist">
+                      {(["see", "quiz", "seal"] as const).map((key) => (
+                        <button
+                          key={key}
+                          role="tab"
+                          type="button"
+                          aria-selected={tab === key}
+                          onClick={() => setTab(key)}
+                        >
+                          {ui[key][locale]}
+                        </button>
+                      ))}
+                    </div>
+                    {tab === "see" && (
+                      <div>
+                        <p className="map-hint">{ui.tapHot[locale]}</p>
+                        <Scene
+                          key={selected.id}
+                          location={selected}
+                          locale={locale}
+                          progress={progress}
+                          onDiscover={(id) => discover(selected.id, id)}
+                          onComplete={() => sound.play("chime")}
+                          onSound={() => sound.play("tick")}
+                        />
+                      </div>
+                    )}
+                    {tab === "quiz" && (
+                      <div className="quiz">
+                        <p className="quiz-question">
+                          {localized(selected, "quiz_question", locale)}
+                        </p>
+                        <div className="quiz-options">
+                          {selected.quiz_options.map((option) => (
+                            <button
+                              key={option.id}
+                              type="button"
+                              className="quiz-option"
+                              data-state={
+                                answer?.id === option.id
+                                  ? answer.ok
+                                    ? "right"
+                                    : "wrong"
+                                  : undefined
+                              }
+                              onClick={() => choose(selected, option.id, option.is_correct)}
+                            >
+                              {option[`text_${locale}`] || option.text_ar}
+                              {answer?.id === option.id && answer.ok && <Check />}
+                            </button>
                           ))}
                         </div>
-                      )}
-                    </div>
-                  )}
-                  {tab === "seal" && (
-                    <div className="seal-tab">
-                      <Seal
-                        location={selected}
-                        locale={locale}
-                        date={passport[selected.id]}
-                        bonus={progress[selected.id]?.bonus}
-                      />
-                      {passport[selected.id] ? (
-                        <p>
-                          {ui.earned[locale]} {fmt(passport[selected.id] ?? "", locale)}
-                        </p>
-                      ) : (
-                        <p className="passport-hint">
-                          <LockKeyhole />
-                          {ui.locked[locale]}
-                        </p>
-                      )}
-                      {selected.story_id && (
-                        <Link
-                          to="/$lang/stories/$id"
-                          params={{ lang: locale, id: selected.story_id }}
-                          className="map-read"
-                        >
-                          <BookOpen />
-                          {ui.read[locale]}
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                </section>
-              ) : null}
-            </div>
+                        {answer && (
+                          <p className="quiz-feedback" role="status" data-ok={answer.ok}>
+                            {answer.ok ? ui.right[locale] : ui.wrong[locale]}
+                          </p>
+                        )}
+                        {burst > 0 && answer?.ok && !reduced && (
+                          <div className="confetti" key={burst} aria-hidden>
+                            {Array.from({ length: 24 }, (_, i) => (
+                              <span key={i} style={{ "--i": i } as CSSProperties}>
+                                <Star />
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {tab === "seal" && (
+                      <div className="seal-tab">
+                        <Seal
+                          location={selected}
+                          locale={locale}
+                          date={passport[selected.id]}
+                          bonus={progress[selected.id]?.bonus}
+                        />
+                        {passport[selected.id] ? (
+                          <p>
+                            {ui.earned[locale]} {fmt(passport[selected.id] ?? "", locale)}
+                          </p>
+                        ) : (
+                          <p className="passport-hint">
+                            <LockKeyhole />
+                            {ui.locked[locale]}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                </SheetContent>
+              )}
+            </Sheet>
 
             <nav className="journey-strip" aria-label={ui.journey[locale]}>
               {active.map((location, index) => (

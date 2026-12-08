@@ -1,13 +1,11 @@
 import { useEffect, useRef } from "react";
-import { Check, LockKeyhole, Stamp } from "lucide-react";
 import { localized, type MapLocation } from "@/lib/adventure-map";
 import type { Locale } from "@/lib/i18n";
 import type { MapHero } from "@/lib/map-heroes";
 import { clockCopy } from "./clock-copy";
 
 /**
- * A centered, wrapping row of collection cards: one per adventure, plus locked "coming soon" cards.
- * Choosing a chip filters the clock and the map to that hero's times and places.
+ * A text-only adventure selector with locked upcoming options.
  */
 export function HeroPicker({
   heroes,
@@ -58,18 +56,6 @@ export function HeroPicker({
               aria-pressed={active}
               onClick={() => onSelect(hero.id)}
             >
-              <span className="hero-chip-face">
-                {hero.picture ? (
-                  <img src={hero.picture} alt="" loading="lazy" draggable={false} />
-                ) : (
-                  <Stamp aria-hidden />
-                )}
-                {active && (
-                  <span className="hero-chip-check" aria-hidden>
-                    <Check />
-                  </span>
-                )}
-              </span>
               <span className="hero-chip-name">{hero.title}</span>
             </button>
           );
@@ -86,14 +72,8 @@ export function HeroPicker({
               aria-label={`${title} · ${clockCopy.soon[locale]}`}
               onClick={(event) => event.preventDefault()}
             >
-              <span className="hero-chip-face">
-                {location.stamp_image_display ? (
-                  <img src={location.stamp_image_display} alt="" loading="lazy" />
-                ) : null}
-                <LockKeyhole className="hero-chip-lock" aria-hidden />
-              </span>
               <span className="hero-chip-name">{title}</span>
-              <small className="hero-chip-soon">{clockCopy.soon[locale]}</small>
+              <span className="hero-chip-soon">{clockCopy.soon[locale]}</span>
             </button>
           );
         })}

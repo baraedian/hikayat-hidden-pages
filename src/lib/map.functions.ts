@@ -83,6 +83,17 @@ export const getAdventureMap = createServerFn({ method: "GET" }).handler(async (
   composeMap(publicClient()),
 );
 
+export const getAdventureMapPreview = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const { data, error } = await client
+    .from("map_settings")
+    .select("map_image_url")
+    .eq("id", "map")
+    .maybeSingle();
+  if (error) throw new Error("Unable to load adventure map preview");
+  return artworkUrl(client, data?.map_image_url ?? "");
+});
+
 export const saveMapSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(settingsSchema)
