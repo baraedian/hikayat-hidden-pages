@@ -349,6 +349,7 @@ function AdminMap() {
   const [collection, setCollection] = useState<MapCollection | null>(null);
   const [locations, setLocations] = useState<MapLocation[]>(data.locations);
   const currentMap = collection ?? settings;
+  const selectedStory = stories.find((story) => story.id === collectionId);
   const shownLocations = locations.filter((l) => !collectionId || l.story_id === collectionId);
   function chooseCollection(id: string) {
     setCollectionId(id);
@@ -496,13 +497,34 @@ function AdminMap() {
         </aside>
 
         <section className="map-admin-section">
+          <div>
+            <h2>طبقة القصة · Story layer</h2>
+            <p>
+              اختر قصة موجودة في المكتبة لتعديل خريطتها ومحطاتها. لا تُنشأ قصة أو مجموعة مستقلة هنا؛
+              كل مجموعة مرتبطة بقصة موجودة.
+            </p>
+          </div>
           <label className="form-field">
-            مجموعة المغامرة · Adventure collection
+            القصة التي تريد إدارتها
             <select value={collectionId} onChange={(e) => chooseCollection(e.target.value)}>
               <option value="">الخريطة المشتركة · Shared map</option>
-              {stories.map((story) => <option key={story.id} value={story.id}>{story.title || "قصة بلا عنوان"}</option>)}
+              {stories.map((story) => (
+                <option key={story.id} value={story.id}>
+                  {story.title || "قصة بلا عنوان"}
+                </option>
+              ))}
             </select>
           </label>
+          <p className="form-help">
+            {collectionId
+              ? shownLocations.length
+                ? `${selectedStory?.title || "القصة المحددة"} · ${shownLocations.length} محطات مرتبطة. المكان الجديد سيرتبط بهذه القصة.`
+                : "لا توجد محطات لهذه القصة بعد. أضف مكاناً جديداً لربط أول محطة بها."
+              : "الخريطة المشتركة · تعرض جميع المحطات، والمكان الجديد لن يرتبط بقصة محددة."}
+          </p>
+        </section>
+
+        <section className="map-admin-section">
           {collection && <AssetUpload
             key={`picture-${collectionId}`}
             label="صورة اختيار القصة · Collection picture"
@@ -547,8 +569,12 @@ function AdminMap() {
         <section className="map-admin-section">
           <div className="admin-map-heading">
             <div>
-              <h2>الأماكن</h2>
-              <p>رتّب المحطات، ثم افتح مكاناً لتحرير كل محتواه.</p>
+              <h2>الأماكن{selectedStory ? ` · ${selectedStory.title}` : ""}</h2>
+              <p>
+                {collectionId
+                  ? "هذه محطات القصة المختارة. رتّبها أو أضف محطة جديدة مرتبطة بها."
+                  : "هذه محطات الخريطة المشتركة. رتّبها، أو اختر قصة من طبقة القصة لعرض محطاتها."}
+              </p>
             </div>
             <Button
               onClick={() => {

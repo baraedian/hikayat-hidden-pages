@@ -39,7 +39,7 @@ const dictionary: Record<string, [string, string]> = {
   ],
   "اكتشف الحكايات": ["Découvrir les histoires", "Explore stories"],
   "تابع القراءة": ["Continuer la lecture", "Continue reading"],
-  "مكتبة الحكايات": ["Nos histoires", "Story library"],
+  "مكتبة الحكايات": ["Nos histoires", "Our library"],
   "عوالم قريبة من القلب، تنتظر أن تُكتشف": [
     "Des mondes à découvrir et à aimer",
     "Discover worlds close to your heart",

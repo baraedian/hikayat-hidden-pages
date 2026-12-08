@@ -1,13 +1,10 @@
-import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { BookOpen, ArrowLeft, Sparkles, Bookmark } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { localizedLibraryQuery } from "@/lib/story-queries";
 import { settingsQuery } from "@/lib/settings-query";
 import { useLanguage } from "@/lib/i18n";
-import { progressKey } from "@/lib/editions";
-import { readPosition, readingProgress } from "@/lib/progress";
 import { Header, Footer } from "./shell";
 import { StoryCard } from "./story-card";
 import { GeometricMark } from "./art";
@@ -17,17 +14,7 @@ export function LibraryPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const [category, setCategory] = useState("");
   const { data: stories } = useSuspenseQuery(localizedLibraryQuery(locale));
-  const [saved, setSaved] = useState<Record<string, number>>({});
-  useEffect(() => {
-    const next: Record<string, number> = {};
-    stories.forEach((s) => {
-      const p = readPosition(progressKey(s.id, locale));
-      if (p) next[s.id] = readingProgress(s, p);
-    });
-    setSaved(next);
-  }, [stories, locale]);
   const filtered = stories.filter((s) => !category || s.category_id === category);
-  const continuing = stories.filter((s) => saved[s.id] !== undefined && (saved[s.id] ?? 0) < 100);
   return (
     <>
       <Header />
@@ -68,23 +55,6 @@ export function LibraryPage() {
         </div>
       </section>
       <main className="site-width" id="library">
-        {continuing.length > 0 && (
-          <section className="py-8 border-b border-border">
-            <h2 className="section-label flex items-center gap-3">
-              <Bookmark className="size-6 text-progress" />
-              {t("تابع القراءة")}
-            </h2>
-            <div className="flex flex-wrap gap-6 mt-5">
-              {continuing.map((s) => (
-                <Button key={s.id} asChild variant="outline">
-                  <Link to="/$lang/read/$id" params={{ lang: locale, id: s.id }}>
-                    {s.title} · {(saved[s.id] ?? 0).toLocaleString(locale)}٪<ArrowLeft />
-                  </Link>
-                </Button>
-              ))}
-            </div>
-          </section>
-        )}
         <div className="library-toolbar" dir="ltr">
           <div className="library-heading locale-fade" dir={dir} key={locale}>
             <h2 className="section-label">{t("مكتبة الحكايات")}</h2>
@@ -93,26 +63,19 @@ export function LibraryPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-between flex-wrap gap-4 pt-6">
+        <div className="flex items-center justify-between flex-wrap gap-4 pt-4">
           <div className="flex gap-2 flex-wrap">
             {settings.categories
-              .filter((c) => c[locale])
+              .filter((c) => c[locale] && c.en.trim().toLowerCase() !== "from 9-11")
               .map((c) => (
                 <Button
                   key={c.id}
                   variant={category === c.id ? "secondary" : "outline"}
-                  onClick={() => setCategory(c.id)}
+                  onClick={() => setCategory(category === c.id ? "" : c.id)}
                 >
                   {c[locale]}
                 </Button>
               ))}
-            <Button
-              className="filter-button"
-              variant="default"
-              onClick={() => setCategory("")}
-            >
-              {t("مكتبة الجد أزواو")}
-            </Button>
           </div>
         </div>
         {filtered.length > 0 ? (

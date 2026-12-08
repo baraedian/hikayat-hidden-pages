@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import {
-  BookOpen,
-  Check,
-  Clock3,
-  Map as MapIcon,
-  LockKeyhole,
-  Stamp,
-  Star,
-  Volume2,
-  VolumeX,
-  X,
-} from "lucide-react";
+import { BookOpen, Check, Clock3, Map as MapIcon, LockKeyhole, Stamp, Star, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage, type Locale } from "@/lib/i18n";
 import { Header, Footer } from "@/components/library/shell";
@@ -94,8 +83,12 @@ const ui = {
     fr: "Touche ce lieu sur la carte",
     en: "Tap this place on the map",
   },
+  mapLoadError: {
+    ar: "تعذّر تحديث الخريطة. حاول مرة أخرى.",
+    fr: "Impossible de charger la carte. Réessaie.",
+    en: "Could not refresh the map. Please try again.",
+  },
   close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
-  sound: { ar: "الصوت", fr: "Son", en: "Sound" },
   pick: {
     ar: "اختر مكاناً على الخريطة لتبدأ المهمة",
     fr: "Choisis un lieu sur la carte pour commencer",
@@ -164,7 +157,7 @@ export function journeyPath(locations: MapLocation[]) {
 
 export function AdventureMapPage() {
   const { locale, dir } = useLanguage();
-  const { data, dataUpdatedAt, refetch } = useSuspenseQuery(adventureMapQuery);
+  const { data, refetch } = useSuspenseQuery(adventureMapQuery);
   const { data: localStories } = useSuspenseQuery(localizedLibraryQuery(locale));
   const { data: arabicStories } = useSuspenseQuery(localizedLibraryQuery("ar"));
   const search = useSearch({ from: "/$lang/map" });
@@ -199,6 +192,7 @@ export function AdventureMapPage() {
   const [answer, setAnswer] = useState<{ id: string; ok: boolean } | null>(null);
   const [burst, setBurst] = useState(0);
   const [view, setView] = useState<"clock" | "map">("clock");
+  const [mapLoadError, setMapLoadError] = useState(false);
   const reduced = useReducedMotion();
   const sound = useSound();
   // Every card (for printing), and the album tabs: one per hero, then the library.
@@ -229,11 +223,6 @@ export function AdventureMapPage() {
     albumTabs[0]!;
   const heroCardsNow = albumTabs.find((t) => t.id === heroId)?.cards ?? allCards;
   const printer = usePrintCards();
-  // Picture links are signed for 60 s only: fetch fresh ones when the map view opens late.
-  useEffect(() => {
-    if (view === "map" && Date.now() - dataUpdatedAt > 40_000) void refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view]);
   useEffect(() => {
     setPassport(readPassport());
     setProgress(readMapProgress());
@@ -264,6 +253,16 @@ export function AdventureMapPage() {
     setTab("see");
     sound.play("tick");
     void navigate({ search: { hero: id }, replace: true, resetScroll: false });
+  }
+  async function openMapView() {
+    if (view === "map") return;
+    const { error } = await refetch();
+    if (error) {
+      setMapLoadError(true);
+      return;
+    }
+    setMapLoadError(false);
+    setView("map");
   }
   const next = active.find((l) => !passport[l.id]);
 
@@ -313,10 +312,8 @@ export function AdventureMapPage() {
     <>
       <Header />
       <main className="site-width adventure-map" dir={dir}>
+        <h1 className="sr-only">{view === "clock" ? clockCopy.game[locale] : ui.title[locale]}</h1>
         <div className="map-top">
-          <h1 className="map-title">
-            {view === "clock" ? clockCopy.game[locale] : ui.title[locale]}
-          </h1>
           <div className="map-toolbar">
             <div className="view-switch" role="group" aria-label={clockCopy.viewSwitch[locale]}>
               <button
@@ -327,22 +324,16 @@ export function AdventureMapPage() {
                 <Clock3 aria-hidden />
                 {clockCopy.clockView[locale]}
               </button>
-              <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}>
+              <button
+                type="button"
+                aria-pressed={view === "map"}
+                onClick={() => void openMapView()}
+              >
                 <MapIcon aria-hidden />
                 {clockCopy.mapView[locale]}
               </button>
             </div>
             <div className="map-toolbar-end">
-              <button
-                type="button"
-                className="map-sound"
-                onClick={sound.toggle}
-                aria-pressed={!sound.muted}
-                aria-label={ui.sound[locale]}
-                title={ui.sound[locale]}
-              >
-                {sound.muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
-              </button>
               <Sheet onOpenChange={(open) => open && setAlbumTab(null)}>
                 <SheetTrigger asChild>
                   <button
@@ -428,6 +419,11 @@ export function AdventureMapPage() {
             </div>
           </div>
         </div>
+        {mapLoadError && (
+          <p className="error-message" role="alert">
+            {ui.mapLoadError[locale]}
+          </p>
+        )}
 
         {groups.heroes.length === 0 && (
           <p className="map-intro">

@@ -4,7 +4,13 @@ import english from "@/assets/idir-english-logo.png.asset.json";
 import { brands, languages, useLanguage } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/settings-query";
-const source = { ar: "/Firefly_RemoveBackground.png", fr: french.url, en: english.url };
+const assetUrl = (url: string) =>
+  import.meta.env.DEV ? new URL(url, "https://idir.world").href : url;
+const source = {
+  ar: "/Firefly_RemoveBackground.png",
+  fr: assetUrl(french.url),
+  en: assetUrl(english.url),
+};
 // All three logos stay mounted so switching languages crossfades without a flash.
 export function BrandLogo({ className = "" }: { className?: string }) {
   const { locale } = useLanguage();

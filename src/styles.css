@@ -322,7 +322,7 @@
   text-align: left;
 }
 .library-heading {
-  text-align: right;
+  text-align: left;
 }
 .intro-copy h1 {
   font-family: var(--font-story);
@@ -362,13 +362,10 @@
 .library-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 24px;
-  padding-block: 26px;
+  padding-block: 16px;
   border-bottom: 1px solid var(--border);
-}
-.filter-button {
-  border-radius: 100px;
 }
 .empty-library {
   min-height: 235px;
@@ -400,9 +397,9 @@
 }
 .story-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
-  padding-block: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  padding-block: 20px 32px;
 }
 .story-cover {
   aspect-ratio: 3 / 4;
@@ -1118,7 +1115,7 @@ progress::-moz-progress-bar {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 20px;
-    padding-block: 24px;
+    padding-block: 16px;
   }
   .search-field {
     width: 100%;
@@ -1518,12 +1515,9 @@ html[dir="ltr"] .intro-copy button svg:last-child {
 }
 .dark { --rank-keeper: var(--link); }
 .adventure-map { padding-block: 24px 16px; }
-.map-top { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-/* Never clipped: fluid size, wraps (balanced) when needed, a little room on both sides. */
-.map-title { flex: 1 1 16ch; min-width: 0; margin: 0; padding-inline: 4px; font-size: clamp(24px, 1rem + 3.2vw, 40px); line-height: 1.3; font-weight: 800; color: var(--primary); overflow-wrap: anywhere; text-wrap: balance; }
-.dark .map-title { color: var(--link); }
+.map-top { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: flex-end; align-items: center; margin-bottom: 14px; }
 .map-intro { color: var(--muted-foreground); max-width: 65ch; font-size: 17px; margin-bottom: 18px; }
-/* One tidy toolbar row: [clock | map] … (sound) (cards). Mirrors itself in RTL. */
+/* One tidy toolbar row: [clock | map] … (cards). Mirrors itself in RTL. */
 .map-toolbar { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .map-toolbar-end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 @media (max-width: 1023px) { .map-toolbar { flex-basis: 100%; } }
@@ -1538,30 +1532,31 @@ html[dir="ltr"] .intro-copy button svg:last-child {
 @media (min-width: 768px) { .passport-button-label { display: inline; } }
 .map-sound:focus-visible, .passport-button:focus-visible, .hero-chip:focus-visible, .album-tabs button:focus-visible { outline: 3px solid var(--ring, var(--primary)); outline-offset: 3px; }
 
-/* Hero picker: a swipeable row of round chips. */
-.hero-picker { margin-bottom: 18px; }
-.hero-chips { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 4px; padding: 8px 4px 6px; scrollbar-width: thin; }
-.hero-chip { flex: 0 0 auto; width: 92px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 2px; border-radius: 16px; scroll-snap-align: start; background: none; color: var(--foreground); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hero-chip-face { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 999px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.35); transition: box-shadow 180ms, transform 180ms; }
-.hero-chip-face img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+/* Hero picker: centered collection cards with readable cover art and titles. */
+.hero-picker { width: min(100%, 840px); margin: 0 auto 18px; }
+.hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 4px 6px; }
+.hero-chip { flex: 0 0 auto; width: clamp(190px, 22vw, 260px); min-height: 112px; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; scroll-snap-align: start; background: var(--card); color: var(--foreground); text-align: start; cursor: pointer; box-shadow: 0 6px 16px -12px var(--foreground); transition: border-color 180ms, background-color 180ms, box-shadow 180ms, transform 180ms; -webkit-tap-highlight-color: transparent; }
+.hero-chip:not([data-soon]):hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 10px 20px -14px var(--primary); }
+.hero-chip-face { position: relative; display: grid; place-items: center; width: 72px; aspect-ratio: 3 / 4; border-radius: 10px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.35); transition: box-shadow 180ms, border-color 180ms; }
+.hero-chip-face img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .hero-chip-face > svg { width: 30px; height: 30px; color: var(--muted-foreground); }
-.hero-chip:not([data-soon]):hover .hero-chip-face { transform: translateY(-2px); }
-.hero-chip[aria-pressed="true"] .hero-chip-face { border-color: var(--background); box-shadow: 0 0 0 3px var(--primary), 0 8px 18px -8px var(--primary); }
-.dark .hero-chip[aria-pressed="true"] .hero-chip-face { box-shadow: 0 0 0 3px var(--link), 0 8px 18px -8px var(--link); }
+.hero-chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); box-shadow: 0 0 0 1px var(--primary), 0 8px 18px -12px var(--primary); }
+.dark .hero-chip[aria-pressed="true"] { border-color: var(--link); background: color-mix(in oklab, var(--link) 10%, var(--card)); box-shadow: 0 0 0 1px var(--link), 0 8px 18px -12px var(--link); }
+.hero-chip[aria-pressed="true"] .hero-chip-face { border-color: var(--primary); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--primary); }
+.dark .hero-chip[aria-pressed="true"] .hero-chip-face { border-color: var(--link); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--link); }
 .hero-chip-check { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); border: 2px solid var(--background); }
 .dark .hero-chip-check { background: var(--link); color: var(--background); }
 .hero-chip-check svg { width: 14px; height: 14px; }
-.hero-chip-name { font-size: 13px; font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.hero-chip-name[data-lines="1"] { -webkit-line-clamp: 1; line-clamp: 1; }
+.hero-chip-name { min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
 .hero-chip[aria-pressed="true"] .hero-chip-name { color: var(--primary); }
 .dark .hero-chip[aria-pressed="true"] .hero-chip-name { color: var(--link); }
 .hero-chip[data-soon] { cursor: not-allowed; color: var(--muted-foreground); }
 .hero-chip[data-soon] .hero-chip-face { border-style: dashed; background: color-mix(in oklab, var(--muted) 70%, var(--card)); box-shadow: none; }
 .hero-chip[data-soon] .hero-chip-face img { filter: grayscale(1); opacity: 0.4; }
-.hero-chip-lock { position: absolute; }
-.hero-chip-soon { margin-top: -4px; font-size: 11px; font-weight: 700; }
-.hero-picker-hint { margin: 2px 0 0; padding-inline: 4px; font-size: clamp(13px, 0.7rem + 1vw, 16px); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { .hero-chip-face { transition: none; } .hero-chip:not([data-soon]):hover .hero-chip-face { transform: none; } }
+.hero-chip-lock { position: absolute; inset: 0; width: 22px; height: 22px; margin: auto; padding: 4px; border-radius: 50%; background: var(--card); }
+.hero-chip-soon { grid-column: 2; justify-self: start; margin-top: -8px; font-size: 12px; font-weight: 700; }
+.hero-picker-hint { margin: 2px 0 0; padding-inline: 4px; font-size: clamp(13px, 0.7rem + 1vw, 16px); color: var(--muted-foreground); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .hero-chip, .hero-chip-face { transition: none; } .hero-chip:not([data-soon]):hover { transform: none; } }
 
 /* Album: a tab per hero. */
 .album-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; margin-block: 4px 8px; scrollbar-width: thin; }

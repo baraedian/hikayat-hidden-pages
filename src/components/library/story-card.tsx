@@ -6,7 +6,7 @@ import { GeometricMark } from "./art";
 export function Cover({ story }: { story: Story }) {
   const { locale, t } = useLanguage();
   return story.cover_url ? (
-    <div className="story-cover book-cover aspect-[3/4]">
+    <div className="story-cover book-cover">
       <img
         className="story-cover-image size-full object-cover"
         src={story.cover_url}

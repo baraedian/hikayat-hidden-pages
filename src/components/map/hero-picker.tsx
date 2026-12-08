@@ -6,7 +6,7 @@ import type { MapHero } from "@/lib/map-heroes";
 import { clockCopy } from "./clock-copy";
 
 /**
- * A swipeable row of round hero chips: one per adventure, plus locked "coming soon" chips.
+ * A centered, wrapping row of collection cards: one per adventure, plus locked "coming soon" cards.
  * Choosing a chip filters the clock and the map to that hero's times and places.
  */
 export function HeroPicker({
@@ -92,9 +92,7 @@ export function HeroPicker({
                 ) : null}
                 <LockKeyhole className="hero-chip-lock" aria-hidden />
               </span>
-              <span className="hero-chip-name" data-lines="1">
-                {title}
-              </span>
+              <span className="hero-chip-name">{title}</span>
               <small className="hero-chip-soon">{clockCopy.soon[locale]}</small>
             </button>
           );
