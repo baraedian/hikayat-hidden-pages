@@ -78,6 +78,13 @@
       "when": 1796707766452,
       "tag": "0010_add_home_slides",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796707955239,
+      "tag": "0011_scope_map_locations_public_read",
+      "breakpoints": true
     }
   ]
 }
