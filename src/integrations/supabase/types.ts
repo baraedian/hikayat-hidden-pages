@@ -221,17 +221,20 @@ export type Database = {
           categories: NonNullable<Json>
           id: string
           logos: NonNullable<Json>
+          slides: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           categories?: NonNullable<Json>
           id?: string
           logos?: NonNullable<Json>
+          slides?: NonNullable<Json>
         }
         Update: {
           categories?: NonNullable<Json>
           id?: string
           logos?: NonNullable<Json>
+          slides?: NonNullable<Json>
         }
         Relationships: []
       }

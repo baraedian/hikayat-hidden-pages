@@ -2,7 +2,7 @@ import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Save, Plus, Trash2 } from "lucide-react";
+import { Save, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { metadata } from "@/lib/library";
 import { settingsQuery } from "@/lib/settings-query";
 import { saveSettings, type Settings } from "@/lib/settings.functions";
@@ -21,10 +21,12 @@ function SettingsPage() {
   const [settings, setSettings] = useState<Settings>({
     logos: data.logos,
     categories: data.categories,
+    slides: data.slides,
   });
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   const save = useServerFn(saveSettings);
   const query = useQueryClient();
   useBlocker({
@@ -64,6 +66,42 @@ function SettingsPage() {
     } finally {
       setBusy(false);
     }
+  }
+  async function uploadSlide(file: File | undefined, id: string) {
+    if (!file) return;
+    if (
+      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+      file.size > 10 * 1024 * 1024
+    ) {
+      setMessage(t("اختر صورة بصيغة PNG أو JPEG أو WebP، لا تتجاوز ١٠ ميغابايت."));
+      return;
+    }
+    setBusy(true);
+    try {
+      const path = `slides/${crypto.randomUUID()}.${file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png"}`;
+      const { error } = await supabase.storage
+        .from("story-media")
+        .upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      change({
+        ...settings,
+        slides: settings.slides.map((x) => (x.id === id ? { ...x, path } : x)),
+      });
+      setPreviews((p) => ({ ...p, [id]: URL.createObjectURL(file) }));
+    } catch {
+      setMessage(t("تعذّر رفع الصورة. لم تُغيّر الصورة السابقة."));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function moveSlide(i: number, d: number) {
+    const next = [...settings.slides];
+    const a = next[i];
+    const b = next[i + d];
+    if (!a || !b) return;
+    next[i] = b;
+    next[i + d] = a;
+    change({ ...settings, slides: next });
   }
   return (
     <>
@@ -153,6 +191,115 @@ function SettingsPage() {
             </section>
           ))}
         </div>
+        <div className="flex justify-between gap-4 py-6 mt-8 border-t border-border">
+          <h2 className="section-label">{t("شرائح الصفحة الرئيسية")}</h2>
+          <Button
+            variant="outline"
+            onClick={() =>
+              change({
+                ...settings,
+                slides: [
+                  ...settings.slides,
+                  {
+                    id: crypto.randomUUID(),
+                    path: "",
+                    title: { ar: "", fr: "", en: "" },
+                    text: { ar: "", fr: "", en: "" },
+                  },
+                ],
+              })
+            }
+          >
+            <Plus />
+            {t("إضافة شريحة")}
+          </Button>
+        </div>
+        {settings.slides.map((sl, i) => (
+          <section key={sl.id} className="mb-8 p-4 rounded-xl border border-border space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <strong>
+                {t("شريحة")} {i + 1}
+              </strong>
+              {(previews[sl.id] ?? data.slideUrls[sl.id]) && sl.path && (
+                <img
+                  src={previews[sl.id] ?? data.slideUrls[sl.id]}
+                  alt=""
+                  className="h-20 rounded-md object-contain"
+                />
+              )}
+              <label className="form-field">
+                {t("الصورة")}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={busy}
+                  onChange={(e) => uploadSlide(e.target.files?.[0], sl.id)}
+                />
+              </label>
+              <div className="ms-auto flex gap-1">
+                <Button variant="ghost" size="icon" aria-label="Up" disabled={i === 0} onClick={() => moveSlide(i, -1)}>
+                  <ArrowUp />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Down"
+                  disabled={i === settings.slides.length - 1}
+                  onClick={() => moveSlide(i, 1)}
+                >
+                  <ArrowDown />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("حذف")}
+                  onClick={() =>
+                    change({ ...settings, slides: settings.slides.filter((x) => x.id !== sl.id) })
+                  }
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+            </div>
+            <div className="settings-grid">
+              {languages.map((l) => (
+                <div key={l} className="space-y-2">
+                  <label className="form-field">
+                    {t("العنوان")} · {languageNames[l]}
+                    <input
+                      dir={direction(l)}
+                      value={sl.title[l]}
+                      onChange={(e) =>
+                        change({
+                          ...settings,
+                          slides: settings.slides.map((x) =>
+                            x.id === sl.id ? { ...x, title: { ...x.title, [l]: e.target.value } } : x,
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="form-field">
+                    {t("النص")} · {languageNames[l]}
+                    <textarea
+                      dir={direction(l)}
+                      rows={3}
+                      value={sl.text[l]}
+                      onChange={(e) =>
+                        change({
+                          ...settings,
+                          slides: settings.slides.map((x) =>
+                            x.id === sl.id ? { ...x, text: { ...x.text, [l]: e.target.value } } : x,
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
         <div className="flex justify-between gap-4 py-6 mt-8 border-t border-border">
           <h2 className="section-label">{t("الفئات")}</h2>
           <Button

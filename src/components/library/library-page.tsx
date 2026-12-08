@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { BookOpen, ArrowLeft, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, ArrowLeft, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { localizedLibraryQuery } from "@/lib/story-queries";
 import { settingsQuery } from "@/lib/settings-query";
@@ -14,27 +14,79 @@ export function LibraryPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const [category, setCategory] = useState("");
   const { data: stories } = useSuspenseQuery(localizedLibraryQuery(locale));
+  const slides = settings.slides.filter((x) => settings.slideUrls[x.id]);
+  const [index, setIndex] = useState(0);
+  const current = slides.length ? slides[index % slides.length] : undefined;
+  useEffect(() => {
+    if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
   const filtered = stories.filter((s) => !category || s.category_id === category);
   return (
     <>
       <Header />
       <section className="library-intro">
         <div className="site-width intro-inner" dir="ltr">
-          <BrandLogo className="intro-logo" />
+          {current ? (
+            <div className="hero-slide">
+              <img
+                key={current.id}
+                className="hero-slide-image"
+                src={settings.slideUrls[current.id]}
+                alt={current.title[locale] || ""}
+              />
+              {slides.length > 1 && (
+                <div className="hero-slide-nav">
+                  <button
+                    type="button"
+                    aria-label="Previous"
+                    onClick={() => setIndex((i) => (i - 1 + slides.length) % slides.length)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  {slides.map((x, i) => (
+                    <button
+                      type="button"
+                      key={x.id}
+                      className="hero-slide-dot"
+                      aria-label={`${i + 1}`}
+                      aria-current={i === index % slides.length}
+                      onClick={() => setIndex(i)}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    aria-label="Next"
+                    onClick={() => setIndex((i) => (i + 1) % slides.length)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <BrandLogo className="intro-logo" />
+          )}
           <div className="intro-copy locale-fade" dir={dir} key={locale}>
             <span className="intro-eyebrow">
               <Sparkles className="size-4" />
               {t("من المغرب، إلى خيال صغير")}
             </span>
-            <h1>
-              {t("لكل مغامرة")}
-              <br />
-              <span className="text-link">{t("بابٌ جديد")}</span>
-            </h1>
+            {current?.title[locale] ? (
+              <h1>{current.title[locale]}</h1>
+            ) : (
+              <h1>
+                {t("لكل مغامرة")}
+                <br />
+                <span className="text-link">{t("بابٌ جديد")}</span>
+              </h1>
+            )}
             <p>
-              {t(
-                "حكايات تجمع إيدير وأبور وإيتري وتيفا في عالمٍ من الفضول والصداقة، حيث تبدأ المغامرة بصفحة.",
-              )}
+              {current?.text[locale] ||
+                t(
+                  "حكايات تجمع إيدير وأبور وإيتري وتيفا في عالمٍ من الفضول والصداقة، حيث تبدأ المغامرة بصفحة.",
+                )}
             </p>
             <Button
               variant="default"
@@ -55,14 +107,6 @@ export function LibraryPage() {
         </div>
       </section>
       <main className="site-width" id="library">
-        <div className="library-toolbar" dir="ltr">
-          <div className="library-heading locale-fade" dir={dir} key={locale}>
-            <h2 className="section-label">{t("مكتبة الحكايات")}</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t("عوالم قريبة من القلب، تنتظر أن تُكتشف")}
-            </p>
-          </div>
-        </div>
         <div className="flex items-center justify-between flex-wrap gap-4 pt-4">
           <div className="flex gap-2 flex-wrap">
             {settings.categories
